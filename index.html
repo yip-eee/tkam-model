@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maycomb 3D Board</title>
+<meta name="claude:search" content="An interactive 3D model of the town of Maycomb from To Kill a Mockingbird, laid out on a 30 by 40 inch board. Click any of 92 quotes to fly to and highlight the house, tree, fence or route it describes, or click the model to see which quotes it covers. A build sheet gives every building's size and position in inches for making the physical diorama.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600&family=Rokkitt:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a county surveyor's board for a class project — practical, warm, exact.
+   IDEA: the physical 30x40 diorama itself, with a numbered key beside it like a plat map's legend.
+   PICTURE: the 3D board fills the stage; red-clay streets, live oaks, whitewashed houses.
+   COLOUR and TYPE: red clay #a8432a leads, live-oak green support, survey-yellow #ffd400 for "here it is". Rokkitt slab + Libre Franklin.
+   LAYOUT: model left (or top on phones), quote key and build sheet right. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#151918);--panel:light-dark(#faf8f5,#1b201e);--ink:light-dark(#1d201e,#ecebe6);--mute:light-dark(#575c58,#a9aea9);--line:light-dark(#e4dfd6,#2c3330);--clay:light-dark(#a8432a,#c25a3e);--band:light-dark(#a8432a,#6b2a1b);--oak:light-dark(#3f5a3a,#8db07f);--hi:#ffd400;--sky:light-dark(#dfe6e6,#0e1314)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rokkitt,Georgia,serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+.top{background:var(--band);color:#fff;padding:14px max(2vw,16px);display:flex;gap:12px 24px;align-items:center;flex-wrap:wrap}
+.top h1{font-size:clamp(24px,3vw,34px)}
+.top p{margin:0;color:#f6e1d9;font-size:14px;flex:1 1 320px}
+.badge{background:#fff;color:#1d201e;border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px;white-space:nowrap}
+.badge.bad{background:#ffd9d4;color:#8a1a0c}
+</style>
+<header class="top">
+  <h1>Maycomb on a 30 × 40 board</h1>
+  <p>Click a quote to fly to its spot on the model. Click anything on the model to see which quotes it covers. Drag to turn, scroll or pinch to zoom.</p>
+  <span class="badge" id="badge">Checking quotes…</span>
+</header>
+
+<style>
+.app{display:grid;grid-template-columns:minmax(0,1fr) 410px;height:calc(100vh - 66px);min-height:560px}
+.stage{position:relative;background:var(--sky);overflow:hidden;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:16px;text-align:center;padding:20px}
+.tools{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 100px);z-index:3}
+.tools button{background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:6px 12px;cursor:pointer;font-size:14px;box-shadow:0 1px 2px #0002}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.compass{position:absolute;right:12px;top:12px;width:62px;height:62px;border-radius:50%;background:var(--bg);border:1px solid var(--line);z-index:3;box-shadow:0 1px 2px #0002}
+.compass svg{width:100%;height:100%}
+#labels{position:absolute;inset:0;pointer-events:none;z-index:2}
+.lb{position:absolute;left:0;top:0;transform:translate(-50%,-100%);background:color-mix(in srgb,var(--bg) 88%,transparent);color:var(--ink);font-size:11px;line-height:1.2;padding:2px 6px;border-radius:4px;white-space:nowrap;border:1px solid var(--line)}
+.lb.sign{background:#e9dfc7;color:#2b2318;border-color:#b9a985;font-weight:600}
+.lb.key{background:#3b2350;color:#fff;border-color:#3b2350;font-weight:600;font-size:12px}
+.lb.sel{background:var(--hi);color:#1d1a00;border-color:#b39400;font-size:12px;font-weight:600;z-index:2}
+.card{position:absolute;left:12px;right:12px;bottom:12px;max-height:40%;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;z-index:4;box-shadow:0 6px 24px #0003;display:none}
+.card.on{display:block}
+.card .meta{color:var(--mute);font-size:13px}
+.card h3{font-size:22px;margin:0 0 4px}
+.card .open{font-style:italic;color:var(--mute);margin:0 0 8px}
+.card .full{margin:0 0 10px;padding:8px 10px;border-left:3px solid var(--clay);background:var(--panel);border-radius:0 6px 6px 0}
+.card ul{margin:4px 0 10px;padding-left:20px}
+.anch{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.anch button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 10px;min-height:36px;cursor:pointer;font-size:13px;text-align:left}
+.anch button small{color:var(--mute)}
+.cardnav{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:4px}
+.cardnav div{display:flex;gap:6px}
+.cardnav button{border:1px solid var(--line);background:var(--panel);border-radius:8px;min-width:44px;min-height:40px;cursor:pointer}
+.story{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:6px}
+.story h4{margin:8px 0 2px;font:700 15px Rokkitt,serif;color:var(--clay)}
+.story button{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 10px;min-height:44px;cursor:pointer;font-size:14px}
+.story button b{font-family:Rokkitt,serif;font-size:18px;color:#3b2350;line-height:1.1}
+.story button[aria-current=true]{background:color-mix(in srgb,var(--hi) 40%,var(--bg));border-color:#b39400}
+.story small{display:block;color:var(--mute);font-size:12px}
+.qnums{display:flex;flex-wrap:wrap;gap:6px}
+.qnums button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 10px;min-height:40px;cursor:pointer;font-size:13px;text-align:left}
+@media(max-width:900px){.app{grid-template-columns:1fr;height:auto}.stage{height:64vh;min-height:420px}.card{max-height:55%}}
+</style>
+<main class="app">
+  <section class="stage" id="stage" aria-label="3D model of the Maycomb board">
+    <div class="wait" id="wait">Loading the 3D model…</div>
+    <div class="tools" role="toolbar" aria-label="View controls">
+      <button id="bHome">Whole board</button>
+      <button id="bTop">Top-down</button>
+      <button id="bNight">Pageant night</button>
+      <button id="bNames" aria-pressed="true">Names</button>
+      <button id="bGrid" aria-pressed="false">1-inch grid</button>
+      <button id="bRoutes" aria-pressed="false">All routes</button>
+    </div>
+    <div class="compass" aria-hidden="true"><svg viewBox="-31 -31 62 62"><g id="needle"><path d="M0-24L7 0H-7Z" fill="#a8432a"/><path d="M0 24L7 0H-7Z" fill="#999"/><text y="-12" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" dy="0">N</text></g></svg></div>
+    <div id="labels"></div>
+    <div class="card" id="card" aria-live="polite"></div>
+  </section>
+
+<style>
+.side{border-left:1px solid var(--line);display:flex;flex-direction:column;background:var(--bg);min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:12px 6px;min-height:46px;cursor:pointer;font-weight:600;color:var(--mute)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--clay)}
+.pane{overflow:auto;flex:1;min-height:0;padding:12px 14px 24px}
+.pane[hidden]{display:none}
+.find{width:100%;font:16px "Libre Franklin",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-size:13px}
+.chips button[aria-pressed=true]{background:var(--clay);color:#fff;border-color:var(--clay)}
+.qlist{list-style:none;margin:0;padding:0}
+.qlist h2{font-size:20px;margin:16px 0 6px;color:var(--clay)}
+.qb{display:grid;grid-template-columns:34px 1fr;gap:2px 10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 6px;cursor:pointer;border-radius:6px}
+.qb:hover{background:var(--panel)}
+.qb[aria-current=true]{background:color-mix(in srgb,var(--hi) 35%,var(--bg))}
+.qb b{font-family:Rokkitt,serif;font-size:20px;color:var(--clay);grid-row:span 3;line-height:1}
+.qb span{font-weight:600}
+.qb i,.qb small{color:var(--mute);font-size:13px}
+.empty{color:var(--mute);padding:20px 4px}
+</style>
+  <aside class="side">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" aria-controls="pQ" id="tQ">Quotes</button>
+      <button role="tab" aria-selected="false" aria-controls="pB" id="tB">Build sheet</button>
+      <button role="tab" aria-selected="false" aria-controls="pT" id="tT">Full quote text</button>
+    </div>
+    <div class="pane" id="pQ" role="tabpanel" aria-labelledby="tQ">
+      <label for="find" style="position:absolute;left:-9999px">Search quotes</label>
+      <input id="find" class="find" type="search" placeholder="Search: Radley, jail, p. 171, oak…">
+      <div class="chips" id="chips"></div>
+      <div id="qlist"></div>
+    </div>
+
+<style>
+.pane h2.sh{font-size:22px;margin:4px 0 8px}
+.pane p.note{color:var(--mute);font-size:14px;margin:0 0 12px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer}tr.click:hover{background:var(--panel)}
+.bh{font-family:Rokkitt,serif;font-size:18px;color:var(--clay);padding-top:16px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 14px;min-height:42px;cursor:pointer;font-weight:600}
+textarea{width:100%;min-height:220px;font:14px/1.45 "Libre Franklin",sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+    <div class="pane" id="pB" role="tabpanel" aria-labelledby="tB" hidden>
+      <h2 class="sh">How big to make everything</h2>
+      <p class="note">All sizes in inches: width (west–east) × depth (north–south) × wall height, roof extra. Positions are measured from the board's west (left) edge and north (top) edge, so you can mark them on the 30 × 40 board with a ruler. Turn on the 1-inch grid and Top-down to trace.</p>
+      <table class="stack" id="sizes"><thead><tr><th>What</th><th>Footprint</th><th>Height</th><th>Count</th></tr></thead><tbody></tbody></table>
+      <h2 class="sh" style="margin-top:20px">Board zones</h2>
+      <table class="stack" id="zones"><thead><tr><th>Zone</th><th>From W</th><th>From N</th></tr></thead><tbody></tbody></table>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:10px;flex-wrap:wrap"><h2 class="sh" style="margin:0">Every piece</h2><button class="btn" id="copyCsv">Copy as spreadsheet</button></div>
+      <p class="note" id="copyMsg" style="margin-top:6px">Click a row to show it on the model.</p>
+      <table class="stack" id="parts"><thead><tr><th>Piece</th><th>W × D × H</th><th>Center (W, N)</th><th>Quotes</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <div class="pane" id="pT" role="tabpanel" aria-labelledby="tT" hidden>
+      <h2 class="sh">Show each full quote in the cards</h2>
+      <p class="note">The list shows each quote's opening words and page. Paste your group's quote document below (the same one with Nihaar:, David: … headings) and each card will show the whole quote. It stays in this browser only.</p>
+      <label for="qtext" style="position:absolute;left:-9999px">Your quote document</label>
+      <textarea id="qtext" placeholder="Paste your quotes here…"></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="loadQ">Use these quotes</button><button class="btn" id="clearQ">Clear</button></div>
+      <p class="note" id="qmsg" style="margin-top:10px"></p>
+    </div>
+  </aside>
+</main>
+
+<script src="data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.146.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.146.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const EL = window.MAYCOMB_EL || [], Q = window.MAYCOMB_Q || [], STORY = window.MAYCOMB_STORY || [];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const byId = Object.fromEntries(EL.map(e => [e.id, e]));
+const leaves = id => { const e = byId[id]; return !e ? [] : e.kind === 'group' ? e.members.flatMap(leaves) : [id]; };
+const qFor = {}; Q.forEach(q => q.a.forEach(a => (qFor[a] = qFor[a] || []).push(q.n)));
+const memberOf = {}; EL.filter(e => e.kind === 'group').forEach(g => g.members.forEach(m => (memberOf[m] = memberOf[m] || []).push(g.id)));
+const quotesForEl = id => { const s = new Set(qFor[id] || []); (memberOf[id] || []).forEach(g => (qFor[g] || []).forEach(n => s.add(n))); return [...s].sort((a, b) => a - b); };
+const short = n => n.split(/[:(]/)[0].trim();
+const lbText = e => e.kind === 'sign' ? e.text : e.label || short(e.name);
+const f1 = v => (Math.round(v * 10) / 10).toString();
+const dims = e => e.kind === 'road' || e.kind === 'fence' || e.kind === 'path' ? lenOf(e.pts) + '" long' : `${f1(e.w)} × ${f1(e.d)} × ${f1(e.h)}`;
+const lenOf = pts => f1(pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0));
+const where = e => e.pts ? `${f1(e.pts[0][0])}, ${f1(e.pts[0][1])} → ${f1(e.pts.at(-1)[0])}, ${f1(e.pts.at(-1)[1])}` : `${f1(e.x)}, ${f1(e.z)}`;
+const STUDENTS = ['Nihaar', 'David', 'Nitish', 'Jayden', 'Nathan'];
+let fullText = null;
+try { const s = localStorage.getItem('maycomb-quotes-v1'); if (s) fullText = JSON.parse(s); } catch (_) {}
+
+/* ---------- quote list ---------- */
+let filter = 'All', cur = null;
+$('#chips').innerHTML = ['All', ...STUDENTS].map(s => `<button aria-pressed="${s === 'All'}" data-s="${s}">${s}${s === 'All' ? ' (' + Q.length + ')' : ' (' + Q.filter(q => q.s === s).length + ')'}</button>`).join('');
+$('#chips').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; filter = b.dataset.s; [...$('#chips').children].forEach(c => c.setAttribute('aria-pressed', c === b)); drawList(); });
+$('#find').addEventListener('input', drawList);
+function drawList() {
+  const t = $('#find').value.trim().toLowerCase();
+  const hit = q => (filter === 'All' || q.s === filter) && (!t || [q.n, 'p. ' + q.p, q.p, q.open, q.tag, q.det.join(' '), q.a.map(a => byId[a] ? byId[a].name : '').join(' '), q.s].join(' ').toLowerCase().includes(t));
+  let html = '';
+  STUDENTS.forEach(s => {
+    const rows = Q.filter(q => q.s === s && hit(q));
+    if (!rows.length) return;
+    html += `<h2 class="qh">${s}</h2>` + rows.map(q => `<button class="qb" data-n="${q.n}" aria-current="${cur === q.n}"><b>${q.n}</b><span>${esc(q.tag)}</span><i>“${esc(q.open)}…”</i><small>p. ${esc(q.p)}</small></button>`).join('');
+  });
+  $('#qlist').innerHTML = html || '<p class="empty">No quotes match that search.</p>';
+}
+const narrow = () => matchMedia('(max-width: 900px)').matches;
+$('#qlist').addEventListener('click', ev => { const b = ev.target.closest('.qb'); if (!b) return; selectQuote(+b.dataset.n); if (narrow()) $('#stage').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+drawList();
+
+/* tabs */
+const tabs = [['tQ', 'pQ'], ['tB', 'pB'], ['tT', 'pT']];
+tabs.forEach(([t, p]) => $('#' + t).addEventListener('click', () => tabs.forEach(([t2, p2]) => { $('#' + t2).setAttribute('aria-selected', t2 === t); $('#' + p2).hidden = t2 !== t; })));
+
+/* ---------- build sheet ---------- */
+const sizeRows = [
+  ['Finch house', ['finch']], ['Radley house (low, long)', ['radley']],
+  ['One-story neighbor houses (Dubose, Rachel, unnamed)', ['dubose', 'rachel', 'houseA', 'houseB', 'houseE1', 'houseE2']],
+  ['Two-story houses (Maudie, Stephanie, Avery’s boarding house)', ['maudie', 'stephanie', 'avery']],
+  ['Small houses toward the post office (incl. Cecil’s)', ['eight']], ['Stores around the square', ['storering']],
+  ['Courthouse body', ['courthouse']], ['Courthouse clock tower', ['chtower']], ['Jail', ['jail']],
+  ['Grammar school / high school', ['grammarschool', 'highschool']], ['First Purchase Church (+ steeple)', ['firstpurchase', 'steeple']],
+  ['Cabins (Ewells, settlement, Quarters, Calpurnia)', ['ewellcabin', 'settlement', 'qcabin1', 'qcabin2', 'calhouse']],
+  ['Other houses (Harry Johnson, Link Deas, Dew-Drop Inn)', ['harryj', 'linkhouse', 'dewdrop']],
+  ['The big oak (pageant night) \u2014 trunk 0.8 thick', ['bigoak']],
+  ['Big trees (canopy width)', ['bigoak', 'chinaberry', 'oaks_sq', 'radley_oaks', 'liveoaks2', 'maudie_pecans', 'chickenpecans']]
+];
+const rng = (a, k) => { const v = a.map(e => e[k]); const lo = Math.min(...v), hi = Math.max(...v); return lo === hi ? f1(lo) : f1(lo) + '–' + f1(hi); };
+$('#sizes tbody').innerHTML = sizeRows.map(([name, ids]) => {
+  const es = ids.flatMap(leaves).map(i => byId[i]).filter(e => e && e.w > 0 && e.kind !== 'flat');
+  return `<tr><td>${esc(name)}</td><td class="n">${rng(es, 'w')} × ${rng(es, 'd')}</td><td class="n">${rng(es, 'h')}</td><td class="n">${es.length}</td></tr>`;
+}).join('') + `<tr><td>Main street / side street width</td><td class="n">1.5 / 1.4</td><td class="n">paint</td><td class="n">—</td></tr><tr><td>House lots, west side (Finch side)</td><td class="n">6 deep × 2.8 (Finch 3.2)</td><td class="n">—</td><td class="n">5</td></tr>`;
+const zones = [['Town square + ring of stores', '8.4–21.7', '0–9.6'], ['Street of 8 small houses to the post office corner', '12.8–14', '9.7–16.7'], ['Finch side of the street (west)', '8–14', '16.8–30'], ['Maudie side of the street (east)', '16–22', '16.8–30.4'], ['Side street + Radley lot', '8–14.4', '30–35.4'], ["Deer's Pasture", '1.4–8', '16.8–30'], ['Schoolyard, oak, both schools', '1.4–16', '30–40'], ['Dump, Ewells, settlement, Link Deas', '23.6–30', '3–18.5'], ["Meridian highway + Barker's Eddy", '20.5–30', '4.3–27.5'], ['Harry Johnson, sawmill tracks, Quarters, First Purchase', '19–30', '34.6–40'], ['River (west edge) + signposts', '0–3.4', '0–40']];
+$('#zones tbody').innerHTML = zones.map(z => `<tr><td>${esc(z[0])}</td><td class="n">${z[1]}</td><td class="n">${z[2]}</td></tr>`).join('');
+const sections = [['Buildings', ['house', 'store', 'tower', 'jail', 'porch', 'steps']], ['Trees & plants', ['tree', 'bush', 'hedge']], ['Streets, fences & rails', ['road', 'fence', 'fencebox', 'gate', 'border']], ['Areas to paint', ['flat']], ['Props, poles & signs', ['prop', 'car', 'pole', 'sign', 'moon', 'box']], ['Spots to label (pins)', ['marker', 'label']], ['Routes to draw (dashed)', ['path']]];
+$('#parts tbody').innerHTML = sections.map(([title, kinds]) => {
+  const rows = EL.filter(e => kinds.includes(e.kind));
+  return `<tr><td colspan="4" class="bh">${title} (${rows.length})</td></tr>` + rows.map(e => `<tr class="click" data-id="${e.id}"><td>${esc(e.name)}</td><td class="n">${dims(e)}</td><td class="n">${where(e)}</td><td>${quotesForEl(e.id).join(', ')}</td></tr>`).join('');
+}).join('');
+$('#parts').addEventListener('click', ev => { const r = ev.target.closest('tr.click'); if (!r) return; selectEl(r.dataset.id, true); if (narrow()) $('#stage').scrollIntoView({ block: 'start' }); });
+$('#copyCsv').addEventListener('click', async () => {
+  const csv = ['Piece,Kind,W,D,H,Center from W,Center from N,Quotes', ...EL.filter(e => e.kind !== 'group').map(e => [e.name, e.kind, e.w ?? '', e.d ?? '', e.h ?? '', e.x ?? (e.pts ? e.pts[0][0] : ''), e.z ?? (e.pts ? e.pts[0][1] : ''), quotesForEl(e.id).join(' ')].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))].join('\n');
+  try { await navigator.clipboard.writeText(csv); $('#copyMsg').textContent = 'Copied. Paste it into Sheets or Excel.'; } catch (_) { $('#copyMsg').textContent = 'Copying was blocked here. Select the table and copy it by hand.'; }
+});
+
+/* ---------- pasted full quotes ---------- */
+function parseQuotes(txt) {
+  const out = [];
+  txt.split(/\r?\n/).forEach(l => { const t = l.replace(/^\s*\d+\s+/, '').trim(); if (!t || /^[A-Za-z]+:$/.test(t)) return; if (/^[“"‘']/.test(t) || !out.length) out.push(t); else out[out.length - 1] += ' ' + t; });
+  return out;
+}
+function qmsg() { $('#qmsg').textContent = fullText ? `Loaded ${fullText.length} quotes${fullText.length === Q.length ? ' — matches all ' + Q.length + '.' : '. Expected ' + Q.length + ', so some cards may show the wrong text; check for missing quote marks.'}` : 'No quote text loaded yet.'; }
+$('#loadQ').addEventListener('click', () => { const p = parseQuotes($('#qtext').value); fullText = p.length ? p : null; try { fullText ? localStorage.setItem('maycomb-quotes-v1', JSON.stringify(fullText)) : localStorage.removeItem('maycomb-quotes-v1'); } catch (_) {} qmsg(); if (cur) selectQuote(cur, false); });
+$('#clearQ').addEventListener('click', () => { fullText = null; $('#qtext').value = ''; try { localStorage.removeItem('maycomb-quotes-v1'); } catch (_) {} qmsg(); });
+qmsg();
+
+/* ---------- 3D ---------- */
+const stage = $('#stage');
+if (!window.THREE || !THREE.OrbitControls) { $('#wait').textContent = 'The 3D library could not load. Check your connection and reload — the quote list and build sheet still work.'; }
+const T = window.THREE;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let renderer, scene, camera, controls, sun, hemi;
+const objs = {}, labelItems = [], beacons = [];
+let selected = [], showRoutes = false, showNames = true, tween = null;
+const P = (x, z) => [x - 15, z - 20];
+
+function mat(col, ex) { return new T.MeshStandardMaterial(Object.assign({ color: col, roughness: 0.85, metalness: 0 }, ex || {})); }
+function mesh(geo, m, x, y, z, cast) { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = !!cast; o.receiveShadow = true; return o; }
+const darker = (c, k) => { const col = new T.Color(c); col.multiplyScalar(k); return col; };
+
+function buildEl(e) {
+  const g = new T.Group(); g.userData.id = e.id;
+  const [cx, cz] = e.x != null ? P(e.x, e.z) : [0, 0];
+  const add = o => (g.add(o), o);
+  const base = e.y || 0;
+  switch (e.kind) {
+    case 'flat': {
+      const geo = e.round ? new T.CylinderGeometry(e.w / 2, e.w / 2, e.h, 32) : new T.BoxGeometry(e.w, e.h, e.d);
+      const o = add(mesh(geo, mat(e.col), cx, e.h / 2 + 0.002, cz)); if (e.round) o.scale.z = e.d / e.w; break; }
+    case 'border': { const m = mat(e.col), t = 0.35;
+      add(mesh(new T.BoxGeometry(30.7, e.h, t), m, 0, e.h / 2, -20.175, true)); add(mesh(new T.BoxGeometry(30.7, e.h, t), m, 0, e.h / 2, 20.175, true));
+      add(mesh(new T.BoxGeometry(t, e.h, 40), m, -15.175, e.h / 2, 0, true)); add(mesh(new T.BoxGeometry(t, e.h, 40), m, 15.175, e.h / 2, 0, true)); break; }
+    case 'road': { const m = mat(e.col), h = e.rail ? 0.03 : 0.06;
+      e.pts.forEach((p, i) => { const [x, z] = P(...p);
+        if (!e.rail) add(mesh(new T.CylinderGeometry(e.width / 2, e.width / 2, h, 20), m, x, h / 2 + 0.01, z));
+        if (i) { const [x0, z0] = P(...e.pts[i - 1]), L = Math.hypot(x - x0, z - z0), a = Math.atan2(z - z0, x - x0);
+          if (e.rail) { const tm = mat('#6b5440'); for (let s = 0.2; s < L; s += 0.45) { const tie = add(mesh(new T.BoxGeometry(0.12, 0.04, e.width), tm, x0 + Math.cos(a) * s, 0.03, z0 + Math.sin(a) * s)); tie.rotation.y = -a; }
+            [-1, 1].forEach(sd => { const r = add(mesh(new T.BoxGeometry(L, 0.05, 0.04), mat('#3a3a3a', { metalness: .6 }), (x + x0) / 2 - Math.sin(a) * sd * 0.12, 0.07, (z + z0) / 2 + Math.cos(a) * sd * 0.12)); r.rotation.y = -a; }); }
+          else { const s = add(mesh(new T.BoxGeometry(L, h, e.width), m, (x + x0) / 2, h / 2 + 0.01, (z + z0) / 2)); s.rotation.y = -a; } } });
+      break; }
+    case 'house': case 'store': case 'tower': case 'jail': {
+      const lift = e.stilts ? 0.12 : 0, body = mat(e.col);
+      add(mesh(new T.BoxGeometry(e.w, e.h, e.d), body, cx, base + lift + e.h / 2, cz, true));
+      if (e.stilts) [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => add(mesh(new T.BoxGeometry(0.18, 0.12, 0.18), mat('#cfcac0'), cx + a * (e.w / 2 - 0.12), 0.06, cz + b * (e.d / 2 - 0.12))));
+      if (e.kind === 'store') { add(mesh(new T.BoxGeometry(e.w + 0.04, 0.08, e.d + 0.04), mat(e.roof || darker(e.col, 0.7)), cx, e.h + 0.04, cz, true));
+        if (e.lit) add(mesh(new T.BoxGeometry(e.w * 0.8, 0.25, 0.02), mat('#ffe27a', { emissive: '#ffcc33', emissiveIntensity: 0.9 }), cx, e.h * 0.62, cz - e.d / 2 - 0.011)); }
+      else if (e.kind === 'jail') { add(mesh(new T.BoxGeometry(e.w + 0.04, 0.08, e.d + 0.04), mat('#6e2419'), cx, e.h + 0.04, cz, true));
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => add(mesh(new T.ConeGeometry(0.12, 0.5, 6), mat('#6e2419'), cx + a * (e.w / 2 - 0.1), e.h + 0.3, cz + b * (e.d / 2 - 0.1), true)));
+        for (let i = -1; i <= 1; i++) add(mesh(new T.BoxGeometry(0.04, 0.55, 0.22), mat('#1d1d1d'), cx + e.w / 2 + 0.01, e.h * 0.65, cz + i * 0.4)); }
+      else { const rh = Math.min(e.w, e.d) * (e.kind === 'tower' ? 0.9 : 0.45);
+        const roof = add(mesh(new T.CylinderGeometry(0, 0.7071, 1, 4, 1), mat(e.roof || '#5b4636', e.roof === '#b9bec4' ? { metalness: .55, roughness: .4 } : null), cx, base + lift + e.h + rh / 2, cz, true));
+        roof.rotation.y = Math.PI / 4; roof.scale.set(e.w * 1.08, rh, e.d * 1.08);
+        if (e.id === 'chtower') add(mesh(new T.CylinderGeometry(0.28, 0.28, 0.04, 24), mat('#f4f1e8', { emissive: '#40382a', emissiveIntensity: .2 }), cx, e.h - 0.55, cz + e.d / 2 + 0.02)).rotation.x = Math.PI / 2;
+        if (e.shutters) [-1, 1].forEach(s => add(mesh(new T.BoxGeometry(0.22, 0.45, 0.03), mat(e.shutters), cx + s * 0.75, e.h * 0.5, cz - e.d / 2 - 0.02))); }
+      break; }
+    case 'porch': { const m = mat(e.col), z = e.alongZ;
+      add(mesh(new T.BoxGeometry(e.w, 0.1, e.d), m, cx, 0.05, cz, true));
+      add(mesh(new T.BoxGeometry(e.w + 0.06, 0.07, e.d + 0.06), mat(darker(e.col, 0.75)), cx, e.h, cz, true));
+      const n = e.cols || 3, L = z ? e.d : e.w;
+      for (let i = 0; i < n; i++) { const t = -L / 2 + 0.08 + (L - 0.16) * i / (n - 1), r = e.id === 'chporch' ? 0.14 : 0.04;
+        add(mesh(new T.CylinderGeometry(r, r, e.h, 10), mat(e.id === 'chporch' ? '#cfc9bb' : '#f2efe6'), z ? cx : cx + t, e.h / 2, z ? cz + t : cz + (e.id === 'radley_back' ? e.d / 2 - 0.05 : -e.d / 2 + 0.05), true)); }
+      break; }
+    case 'steps': for (let i = 0; i < 3; i++) add(mesh(new T.BoxGeometry(e.w * (1 - i * 0.28), e.h * (i + 1) / 3, e.d), mat(e.col), cx - e.w * i * 0.14 * (e.x > 15 ? -1 : 1), e.h * (i + 1) / 6, cz, true)); break;
+    case 'hedge': add(mesh(new T.BoxGeometry(e.w, e.h, e.d), mat(e.col), cx, e.h / 2, cz, true));
+      if (e.flowers) for (let i = 0; i < 7; i++) add(mesh(new T.SphereGeometry(0.06, 8, 6), mat(e.flowers), cx + (Math.random() - .5) * e.w, e.h + 0.02, cz + (Math.random() - .5) * e.d)); break;
+    case 'bush': { const o = add(mesh(new T.SphereGeometry(0.5, 14, 10), mat(e.col), cx, e.h / 2, cz, true)); o.scale.set(e.w, e.h, e.d); break; }
+    case 'tree': { const tr = (e.trunk || 0.16) / 2, th = e.h * 0.45;
+      add(mesh(new T.CylinderGeometry(tr * 0.8, tr, th, 10), mat('#5a4330'), cx, th / 2, cz, true));
+      const c = add(mesh(new T.SphereGeometry(e.w / 2, 18, 12), mat(e.col), cx, th + e.w * 0.32, cz, true)); c.scale.y = 0.82; break; }
+    case 'box': add(mesh(new T.BoxGeometry(e.w, e.h, e.d), mat(e.col), cx, base + e.h / 2, cz, true));
+      if (e.id === 'treehouse') add(mesh(new T.BoxGeometry(0.06, base, 0.06), mat('#6b5440'), cx, base / 2, cz, true)); break;
+    case 'prop': case 'fencebox': add(mesh(new T.BoxGeometry(e.w, e.h, e.d), mat(e.col), cx, base + e.h / 2, cz, true)); break;
+    case 'car': { const k = new T.Group(); k.position.set(cx, 0, cz); k.rotation.y = (e.rot || 0) * Math.PI / 180;
+      k.add(mesh(new T.BoxGeometry(e.w, e.h * 0.55, e.d), mat(e.col), 0, e.h * 0.32, 0, true));
+      k.add(mesh(new T.BoxGeometry(e.w * 0.9, e.h * 0.4, e.d * 0.45), mat(darker(e.col, 0.8)), 0, e.h * 0.78, -e.d * 0.08, true)); add(k); break; }
+    case 'pole': add(mesh(new T.CylinderGeometry(0.05, 0.06, e.h, 8), mat(e.col), cx, e.h / 2, cz, true));
+      add(mesh(new T.SphereGeometry(0.11, 12, 8), mat('#fff3b0', { emissive: '#ffd36b', emissiveIntensity: 0.9 }), cx, e.h + 0.05, cz)); break;
+    case 'gate': { const o = add(mesh(new T.BoxGeometry(e.w, e.h, e.d), mat(e.col), cx, e.h / 2 + 0.03, cz, true)); o.rotation.y = 0.45; o.rotation.z = 0.12; break; }
+    case 'fence': { const m = mat(e.col, e.style === 'wire' ? { transparent: true, opacity: 0.75 } : null);
+      for (let i = 1; i < e.pts.length; i++) { const [x0, z0] = P(...e.pts[i - 1]), [x1, z1] = P(...e.pts[i]), L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(z1 - z0, x1 - x0);
+        if (e.style === 'wall') { const w = add(mesh(new T.BoxGeometry(L, e.h, 0.12), m, (x0 + x1) / 2, e.h / 2, (z0 + z1) / 2, true)); w.rotation.y = -a; continue; }
+        const step = e.style === 'picket' ? 0.18 : e.style === 'limbs' ? 0.16 : 0.6;
+        for (let s = 0; s <= L + 0.001; s += step) { if (e.id === 'radley_picket' && Math.sin(s * 7.3 + i) > 0.35) continue;
+          const hh = e.style === 'limbs' ? e.h * (0.7 + 0.5 * Math.abs(Math.sin(s * 13))) : e.h;
+          const p = add(mesh(new T.BoxGeometry(e.style === 'wire' ? 0.04 : 0.05, hh, 0.04), m, x0 + Math.cos(a) * s, hh / 2, z0 + Math.sin(a) * s, true));
+          if (e.id === 'radley_picket') p.rotation.z = Math.sin(s * 5) * 0.25; }
+        if (e.style !== 'picket') [0.35, 0.8].forEach(f => { const w = add(mesh(new T.BoxGeometry(L, 0.015, 0.015), m, (x0 + x1) / 2, e.h * f, (z0 + z1) / 2)); w.rotation.y = -a; }); }
+      break; }
+    case 'marker': { const o = add(mesh(new T.OctahedronGeometry(e.key ? 0.28 : 0.13), mat(e.col, { emissive: e.col, emissiveIntensity: 0.5 }), cx, e.y + (e.key ? 0.28 : 0.13), cz)); o.userData.spin = true;
+      if (e.key) { const x = mat('#ff3b30', { emissive: '#ff3b30', emissiveIntensity: 0.5 }); [1, -1].forEach(k => { const bar = add(mesh(new T.BoxGeometry(0.9, 0.04, 0.14), x, cx, 0.16, cz)); bar.rotation.y = k * Math.PI / 4; }); }
+      break; }
+    case 'sign': add(mesh(new T.CylinderGeometry(0.04, 0.04, e.h, 8), mat('#6b5440'), cx, e.h / 2, cz, true));
+      add(mesh(new T.BoxGeometry(1.0, 0.35, 0.06), mat(e.col), cx, e.h - 0.1, cz, true)); break;
+    case 'moon': add(mesh(new T.SphereGeometry(e.w / 2, 24, 16), mat(e.col, { emissive: '#fff6cc', emissiveIntensity: 0.8 }), cx, base, cz)); break;
+    case 'label': break;
+    case 'path': { const col = new T.Color(e.col), m = mat(col, { emissive: col, emissiveIntensity: 0.7 });
+      for (let i = 1; i < e.pts.length; i++) { const [x0, z0] = P(...e.pts[i - 1]), [x1, z1] = P(...e.pts[i]), L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(z1 - z0, x1 - x0);
+        for (let s = 0.1; s < L; s += 0.34) { const d = add(mesh(new T.BoxGeometry(0.2, 0.05, 0.12), m, x0 + Math.cos(a) * s, 0.2, z0 + Math.sin(a) * s)); d.rotation.y = -a; d.castShadow = false; } }
+      const [xa, za] = P(...e.pts.at(-2)), [xb, zb] = P(...e.pts.at(-1)), head = add(mesh(new T.ConeGeometry(0.2, 0.45, 12), m, xb, 0.22, zb));
+      head.rotation.z = -Math.PI / 2; head.rotation.y = -Math.atan2(zb - za, xb - xa); head.castShadow = false;
+      g.visible = !!e.key; break; }
+  }
+  g.traverse(o => { if (o.material) { o.material.userData.e0 = o.material.emissive.clone(); o.material.userData.i0 = o.material.emissiveIntensity; } });
+  return g;
+}
+
+function anchorPos(id) {
+  const e = byId[id], o = objs[id];
+  if (e.kind === 'path') { const p = e.pts[Math.floor(e.pts.length / 2)]; const [x, z] = P(...p); return new T.Vector3(x, 0.6, z); }
+  if (e.kind === 'label') { const [x, z] = P(e.x, e.z); return new T.Vector3(x, 0.4, z); }
+  if (e.kind === 'road' || e.kind === 'fence') { const i = Math.floor((e.pts.length - 1) / 2), p = e.pts[i], q = e.pts[i + 1] || p; const [x, z] = P((p[0] + q[0]) / 2, (p[1] + q[1]) / 2); return new T.Vector3(x, 0.5, z); }
+  if (e.kind === 'border') return new T.Vector3(0, 0.6, -20.2);
+  const b = new T.Box3().setFromObject(o); return new T.Vector3((b.min.x + b.max.x) / 2, b.max.y + 0.25, (b.min.z + b.max.z) / 2);
+}
+
+function init3d() {
+  renderer = new T.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+  stage.insertBefore(renderer.domElement, stage.firstChild);
+  $('#wait').remove();
+  scene = new T.Scene();
+  camera = new T.PerspectiveCamera(38, 1, 0.1, 400);
+  controls = new T.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.48; controls.minDistance = 2.5; controls.maxDistance = 140; controls.screenSpacePanning = false;
+  hemi = new T.HemisphereLight(0xffffff, 0x8a7a5a, 0.8); scene.add(hemi);
+  sun = new T.DirectionalLight(0xfff1dc, 0.95); sun.position.set(-18, 34, -12); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 100 }); sun.shadow.bias = -0.0006;
+  scene.add(sun);
+  scene.add(mesh(new T.BoxGeometry(31, 0.8, 41), mat('#7a5a3c'), 0, -0.4, 0));
+  scene.add(mesh(new T.BoxGeometry(30, 0.02, 40), mat('#97a265'), 0, -0.005, 0));
+  EL.forEach(e => { if (e.kind === 'group') return; const g = buildEl(e); objs[e.id] = g; scene.add(g); });
+  // grid
+  const gp = []; for (let x = 0; x <= 30; x++) gp.push(x - 15, 0.16, -20, x - 15, 0.16, 20); for (let z = 0; z <= 40; z++) gp.push(-15, 0.16, z - 20, 15, 0.16, z - 20);
+  const gg = new T.BufferGeometry(); gg.setAttribute('position', new T.Float32BufferAttribute(gp, 3));
+  const grid = new T.LineSegments(gg, new T.LineBasicMaterial({ color: 0x1b1b1b, transparent: true, opacity: 0.35 })); grid.visible = false; scene.add(grid);
+  const g5 = []; for (let x = 0; x <= 30; x += 5) g5.push(x - 15, 0.17, -20, x - 15, 0.17, 20); for (let z = 0; z <= 40; z += 5) g5.push(-15, 0.17, z - 20, 15, 0.17, z - 20);
+  const gg5 = new T.BufferGeometry(); gg5.setAttribute('position', new T.Float32BufferAttribute(g5, 3));
+  const grid5 = new T.LineSegments(gg5, new T.LineBasicMaterial({ color: 0xa8432a })); grid5.visible = false; scene.add(grid5);
+  $('#bGrid').addEventListener('click', ev => { grid.visible = grid5.visible = !grid.visible; ev.currentTarget.setAttribute('aria-pressed', grid.visible); });
+  // labels
+  const named = e => e.key || (['house', 'store', 'jail', 'tower', 'label', 'sign'].includes(e.kind) && !/^(Store|Neighbor|House on|Cabin)/.test(e.name) && e.id !== 'steeple');
+  EL.forEach(e => { if (e.kind !== 'group' && named(e)) { const d = document.createElement('div'); d.className = 'lb' + (e.kind === 'sign' ? ' sign' : e.key ? ' key' : ''); d.textContent = lbText(e); $('#labels').appendChild(d); labelItems.push({ id: e.id, d, pos: e.lp ? (([x, z]) => new T.Vector3(x, 0.45, z))(P(...e.lp)) : anchorPos(e.id), pr: e.key ? (['bigoak', 'attackspot'].includes(e.id) ? 3 : e.kind === 'path' ? 2.2 : 2.5) : e.kind === 'sign' ? 2 : 1 }); } });
+  applyTheme(); new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+  const ro = new ResizeObserver(resize); ro.observe(stage); resize(); view('home', true);
+  // picking
+  const ray = new T.Raycaster(), ptr = new T.Vector2(); let down = null;
+  renderer.domElement.addEventListener('pointerdown', ev => down = [ev.clientX, ev.clientY]);
+  renderer.domElement.addEventListener('pointerup', ev => {
+    if (!down || Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 5) return;
+    const r = renderer.domElement.getBoundingClientRect(); ptr.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(ptr, camera);
+    for (const h of ray.intersectObjects(scene.children, true)) { let o = h.object, vis = true, id = null; while (o) { if (!o.visible) vis = false; if (o.userData.id && !id) id = o.userData.id; o = o.parent; }
+      if (vis && id && byId[id].kind !== 'border') { selectEl(id, false); return; } }
+  });
+  animate();
+}
+
+function applyTheme() {
+  const t = document.documentElement.dataset.theme, dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  scene.background = new T.Color(dark ? 0x0e1314 : 0xdfe6e6); hemi.intensity = dark ? 0.32 : 0.5; sun.intensity = dark ? 0.42 : 0.68;
+}
+function cardH() { return card.classList.contains('on') ? card.offsetHeight + 12 : 0; }
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.setViewOffset(w, h, 0, cardH() / 2, w, h); camera.updateProjectionMatrix(); }
+function fitDist(wd, dp) { const t = Math.tan(camera.fov * Math.PI / 360); return Math.max(dp / 2 / t, wd / 2 / (t * camera.aspect)); }
+function view(kind, now) {
+  if (kind === 'top') { const d = fitDist(32, 42); go(new T.Vector3(0, d, 0.01), new T.Vector3(0, 0, 0), now); }
+  else { const d = fitDist(34, 38) * 1.05; go(new T.Vector3(0, d * 0.82, d * 0.62), new T.Vector3(0, 0, 1.5), now); }
+}
+function go(pos, tgt, now) {
+  if (now || reduce) { camera.position.copy(pos); controls.target.copy(tgt); controls.update(); tween = null; return; }
+  tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: tgt, s: performance.now(), d: 850 };
+}
+function frame(ids) {
+  const core = ids.filter(id => !['road', 'border', 'flat'].includes(byId[id].kind) || byId[id].w < 8);
+  if (core.length) ids = core;
+  const b = new T.Box3(); ids.forEach(id => { const e = byId[id];
+    if (e.pts) e.pts.forEach(p => { const [x, z] = P(...p); b.expandByPoint(new T.Vector3(x, 0, z)); });
+    else if (e.kind === 'border') b.expandByPoint(new T.Vector3(-15, 0, -20)).expandByPoint(new T.Vector3(15, 0, 20));
+    else if (objs[id]) { if (e.kind === 'label') { const [x, z] = P(e.x, e.z); b.expandByPoint(new T.Vector3(x, 0, z)); } else b.expandByObject(objs[id]); } });
+  if (b.isEmpty()) return;
+  const c = b.getCenter(new T.Vector3()), s = b.getSize(new T.Vector3()), span = Math.max(s.x, s.z * 0.9, 4.5);
+  const H = stage.clientHeight, vis = Math.max(0.35, (H - cardH()) / H);
+  const d = Math.min(70, fitDist(span * 1.3, span * 1.3 / vis) + 2.5), az = controls.getAzimuthalAngle(), pol = 0.85;
+  const pos = new T.Vector3(c.x + d * Math.sin(pol) * Math.sin(az), c.y + d * Math.cos(pol), c.z + d * Math.sin(pol) * Math.cos(az));
+  go(pos, new T.Vector3(c.x, 0, c.z));
+}
+function highlight(ids, anchors) {
+  selected.forEach(id => { const o = objs[id]; if (!o) return; o.traverse(m => { if (m.material) { m.material.emissive.copy(m.material.userData.e0); m.material.emissiveIntensity = m.material.userData.i0; } }); if (byId[id].kind === 'path') o.visible = showRoutes || !!byId[id].key; });
+  beacons.splice(0).forEach(b => scene.remove(b));
+  selected = ids;
+  ids.forEach((id, i) => { const o = objs[id]; if (!o) return; if (byId[id].kind === 'path') o.visible = true; if (i > 30) return;
+    const p = anchorPos(id), b = new T.Mesh(new T.ConeGeometry(0.22, 0.6, 16), new T.MeshBasicMaterial({ color: 0xffd400 }));
+    b.rotation.x = Math.PI; b.position.copy(p).add(new T.Vector3(0, 0.6, 0)); b.userData.y = b.position.y; scene.add(b); beacons.push(b); });
+  labelItems.forEach(l => { l.d.classList.remove('sel'); l.d.textContent = lbText(byId[l.id]); });
+  for (let i = labelItems.length - 1; i >= 0; i--) if (labelItems[i].tmp) { labelItems[i].d.remove(); labelItems.splice(i, 1); }
+  (anchors || []).forEach(a => {
+    const ls = leaves(a).filter(l => objs[l]); if (!ls.length) return;
+    const own = labelItems.find(x => x.id === a);
+    if (own) { own.d.classList.add('sel'); return; }
+    const pos = new T.Vector3(); ls.forEach(l => pos.add(anchorPos(l))); pos.divideScalar(ls.length);
+    if (byId[a].kind === 'group') pos.copy(anchorPos(ls[0]));
+    const d = document.createElement('div'); d.className = 'lb sel'; d.textContent = lbText(byId[a]); $('#labels').appendChild(d);
+    labelItems.push({ id: a, d, pos, pr: 3, tmp: true });
+  });
+}
+
+const v3 = window.THREE ? new T.Vector3() : null;
+function animate(now) {
+  requestAnimationFrame(animate);
+  now = now || 0;
+  if (tween) { const k = Math.min(1, (now - tween.s) / tween.d), q = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+    camera.position.lerpVectors(tween.p0, tween.p1, q); controls.target.lerpVectors(tween.t0, tween.t1, q); if (k >= 1) tween = null; }
+  controls.update();
+  const pulse = reduce ? 0.55 : 0.45 + 0.3 * Math.sin(now / 260);
+  selected.forEach(id => objs[id] && objs[id].traverse(m => { if (m.material) { m.material.emissive.setHex(0xffc400); m.material.emissiveIntensity = pulse; } }));
+  if (!reduce) beacons.forEach(b => { b.position.y = b.userData.y + 0.15 * Math.sin(now / 300); b.rotation.y = now / 600; });
+  $('#needle').setAttribute('transform', `rotate(${(controls.getAzimuthalAngle() * 180 / Math.PI).toFixed(1)})`);
+  renderer.render(scene, camera);
+  // labels with simple overlap avoidance
+  const W = stage.clientWidth, H = stage.clientHeight, placed = [];
+  labelItems.slice().sort((a, b) => ((b.d.classList.contains('sel') ? 10 : 0) + b.pr) - ((a.d.classList.contains('sel') ? 10 : 0) + a.pr)).forEach(l => {
+    const sel = l.d.classList.contains('sel'); if (!sel && !showNames && l.pr < 2) { l.d.style.display = 'none'; return; }
+    v3.copy(l.pos).project(camera); const x = (v3.x + 1) / 2 * W, y = (1 - v3.y) / 2 * H;
+    if (v3.z > 1 || x < -40 || x > W + 40 || y < 0 || y > H + 20) { l.d.style.display = 'none'; return; }
+    const w = l.d.textContent.length * (sel ? 6.8 : 6) + 14, h = sel ? 22 : 18, r = [x - w / 2, y - h, x + w / 2, y];
+    if (placed.length && placed.some(p => r[0] < p[2] && r[2] > p[0] && r[1] < p[3] && r[3] > p[1])) { l.d.style.display = 'none'; return; }
+    placed.push(r); l.d.style.display = ''; l.d.style.transform = `translate(${x.toFixed(1)}px,${(y - 6).toFixed(1)}px) translate(-50%,-100%)`;
+  });
+}
+
+/* ---------- selection & card ---------- */
+const card = $('#card');
+function anchorButtons(ids) { return `<div class="anch">${ids.map(a => { const e = byId[a]; return `<button data-a="${a}">${esc(e.name)}<br><small>${e.kind === 'group' ? e.members.length + ' pieces' : e.kind === 'label' ? 'ground label' : dims(e) + (e.pts ? '' : ' in') + ' · at ' + where(e)}</small></button>`; }).join('')}</div>`; }
+function selectQuote(n, fly = true) {
+  const q = Q.find(x => x.n === n); if (!q) return; cur = n;
+  document.querySelectorAll('.qb').forEach(b => b.setAttribute('aria-current', +b.dataset.n === n));
+  const ft = fullText && fullText[n - 1];
+  card.innerHTML = `<div class="cardnav"><span class="meta">Quote ${n} of ${Q.length} · ${q.s} · p. ${esc(q.p)}</span><div><button data-nav="-1" aria-label="Previous quote">‹</button><button data-nav="1" aria-label="Next quote">›</button><button data-nav="0" aria-label="Close">✕</button></div></div>
+    <h3>${esc(q.tag)}</h3>${ft ? `<p class="full">${esc(ft)}</p>` : `<p class="open">“${esc(q.open)}…”</p>`}
+    <div class="meta">Where it is on the model (tap one to zoom to it):</div>${anchorButtons(q.a)}
+    <div class="meta">Details to build:</div><ul>${q.det.map(d => `<li>${esc(d)}</li>`).join('')}</ul>`;
+  card.classList.add('on'); card.dataset.mode = 'q'; card.scrollTop = 0;
+  if (window.THREE && renderer) { const ids = q.a.flatMap(leaves); highlight(ids, q.a); resize(); if (fly) frame(ids); }
+  const btn = document.querySelector(`.qb[data-n="${n}"]`); if (btn && fly && !narrow()) btn.scrollIntoView({ block: 'nearest' });
+}
+function selectEl(id, fly) {
+  const e = byId[id]; if (!e) return; cur = null;
+  document.querySelectorAll('.qb').forEach(b => b.setAttribute('aria-current', false));
+  const qs = quotesForEl(id);
+  card.innerHTML = `<div class="cardnav"><span class="meta">${esc(e.kind === 'path' ? 'Route' : e.kind === 'label' ? 'Ground label' : 'Piece')} · ${e.kind === 'label' ? '' : dims(e) + (e.pts ? '' : ' in') + ' · '}at ${where(e)} (from W, from N)</span><div><button data-nav="0" aria-label="Close">✕</button></div></div>
+    <h3>${esc(e.name)}</h3>${e.kind === 'sign' ? `<p class="open">Sign text: ${esc(e.text)}</p>` : ''}
+    <div class="meta">${qs.length ? 'Quotes that point here:' : 'No quote points straight at this piece; it fills out the scene.'}</div>
+    <div class="qnums">${qs.map(n => `<button data-q="${n}"><b>${n}</b> · ${esc(Q[n - 1].tag)}</button>`).join('')}</div>`;
+  card.classList.add('on'); card.dataset.mode = 'e'; card.scrollTop = 0;
+  if (window.THREE && renderer) { highlight(leaves(id), [id]); resize(); if (fly) frame(leaves(id)); }
+}
+let step = -1;
+function showStory(i) {
+  cur = null; step = i;
+  document.querySelectorAll('.qb').forEach(b => b.setAttribute('aria-current', false));
+  let html = '', part = '';
+  STORY.forEach((s, k) => { if (s.part !== part) { part = s.part; html += `<h4>${s.part === 'way there' ? 'On the way to the pageant' : 'On the way back (the attack)'}</h4>`; }
+    html += `<li><button data-step="${k}" aria-current="${k === i}"><b>${k + 1}</b><span>${esc(s.t)}<small>${s.q.length ? 'Quote' + (s.q.length > 1 ? 's ' : ' ') + s.q.join(', ') : 'Between the quotes'} · ${s.a.map(a => esc(lbText(byId[a]))).join(' · ')}</small></span></button></li>`; });
+  card.innerHTML = `<div class="cardnav"><span class="meta">Pageant night, step by step${i >= 0 ? ' · step ' + (i + 1) + ' of ' + STORY.length : ''}</span><div><button data-snav="-1" aria-label="Previous step">‹</button><button data-snav="1" aria-label="Next step">›</button><button data-nav="0" aria-label="Close">✕</button></div></div>
+    <h3>The walk to the pageant and back</h3><p class="open" style="font-style:normal">Purple dashes = way there · red dashes = way back · orange = the man carrying Jem home. Tap a step to zoom to it.</p><ol class="story">${html}</ol>`;
+  card.classList.add('on'); card.dataset.mode = 's';
+  if (window.THREE && renderer) {
+    const anchors = i >= 0 ? STORY[i].a : ['bigoak', 'sand', 'attackspot', 'roots', 'lightpole', 'highschool', 'finchyard', 'route_pageant', 'route_return', 'route_boo', 'sidestreet'];
+    const ids = anchors.flatMap(leaves); highlight(ids, i >= 0 ? anchors : []); resize(); frame(i >= 0 ? ids : ['highschool', 'finch', 'route_return', 'bigoak', 'lightpole']);
+  }
+  const btn = card.querySelector(`[data-step="${i}"]`); if (btn) btn.scrollIntoView({ block: 'nearest' });
+}
+$('#bNight').addEventListener('click', () => { showStory(-1); if (narrow()) $('#stage').scrollIntoView({ block: 'start' }); });
+card.addEventListener('click', ev => {
+  const sb = ev.target.closest('[data-step],[data-snav]');
+  if (sb) { if (sb.dataset.step != null) showStory(+sb.dataset.step); else showStory(Math.min(STORY.length - 1, Math.max(0, step + +sb.dataset.snav))); return; }
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.nav != null) { const k = +b.dataset.nav; if (!k) { card.classList.remove('on'); highlight([], []); resize(); cur = null; document.querySelectorAll('.qb').forEach(x => x.setAttribute('aria-current', false)); } else selectQuote(((cur || 1) - 1 + k + Q.length) % Q.length + 1); }
+  else if (b.dataset.a) { const ids = leaves(b.dataset.a); highlight(ids, [b.dataset.a]); frame(ids); }
+  else if (b.dataset.q) selectQuote(+b.dataset.q);
+});
+document.addEventListener('keydown', ev => { if (/INPUT|TEXTAREA/.test(document.activeElement.tagName) || !cur) return; if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') { ev.preventDefault(); selectQuote(cur % Q.length + 1); } if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') { ev.preventDefault(); selectQuote((cur - 2 + Q.length) % Q.length + 1); } });
+
+$('#bHome').addEventListener('click', () => view('home'));
+$('#bTop').addEventListener('click', () => view('top'));
+$('#bNames').addEventListener('click', ev => { showNames = !showNames; ev.currentTarget.setAttribute('aria-pressed', showNames); });
+$('#bRoutes').addEventListener('click', ev => { showRoutes = !showRoutes; ev.currentTarget.setAttribute('aria-pressed', showRoutes); EL.filter(e => e.kind === 'path').forEach(e => { if (objs[e.id]) objs[e.id].visible = showRoutes || selected.includes(e.id) || !!e.key; }); });
+
+/* ---------- coverage check ---------- */
+if (window.THREE) { try { init3d(); } catch (err) { $('#wait') && ($('#wait').textContent = '3D view could not start on this device. The quote list and build sheet still work.'); console.error(err); } }
+const placed = Q.filter(q => q.a.length && q.a.every(a => byId[a] && leaves(a).length && leaves(a).every(l => !window.THREE || objs[l]))).length;
+const bd = $('#badge'); bd.textContent = `${placed} of ${Q.length} quotes placed on the model`; if (placed !== Q.length || Q.length !== 92) bd.classList.add('bad');
+}
+</script>
+</body>
+</html>

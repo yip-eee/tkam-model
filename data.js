@@ -1,0 +1,392 @@
+// Maycomb board data. Units: inches. x = inches from WEST edge (0-30), z = inches from NORTH edge (0-40).
+// Board: 30 in wide (west-east) x 40 in tall (north-south), north at the top.
+(function(){
+const EL = [];
+const e = (id,name,kind,x,z,w,d,h,col,ex) => EL.push(Object.assign({id,name,kind,x,z,w,d,h,col},ex||{}));
+const road = (id,name,pts,width,col,ex) => EL.push(Object.assign({id,name,kind:'road',pts,width,col},ex||{}));
+const fence = (id,name,pts,h,col,style) => EL.push({id,name,kind:'fence',pts,h,col,style});
+const path = (id,name,pts,col) => EL.push({id,name,kind:'path',pts,col});
+const group = (id,name,members,note) => EL.push({id,name,kind:'group',members,note});
+const sign = (id,name,x,z,text) => EL.push({id,name,kind:'sign',x,z,w:0.9,d:0.15,h:1.6,col:'#e9dfc7',text});
+const mark = (id,name,x,z,y,col) => EL.push({id,name,kind:'marker',x,z,y:y||0.3,w:0.35,d:0.35,h:0.35,col:col||'#ffd400'});
+const label = (id,name,x,z) => EL.push({id,name,kind:'label',x,z,w:0,d:0,h:0});
+
+// ---------- ground & edges ----------
+e('river','River (county line; Abbott County across it)','flat',0.6,20,1.2,40,0.05,'#4f86a8');
+e('countyline','Maycomb County line (raised border round the board)','border',15,20,30,40,0.25,'#5b3f28');
+e('deerspasture',"Deer's Pasture",'flat',4.7,23.4,6.6,13.2,0.04,'#b6b872');
+e('schoolyardW','Schoolyard (west part)','flat',4.7,35,6.6,10,0.04,'#dcc58e',{key:true,label:'Dark schoolyard',lp:[3.2,31.4]});
+e('schoolyardS','Schoolyard (behind the Radley lot)','flat',12.1,37.7,8.2,4.6,0.04,'#dcc58e');
+group('schoolyard','Maycomb schoolyard (sandy)',['schoolyardW','schoolyardS']);
+e('sand','Cold sand around the big oak (Scout feels it go cold near the tree)','flat',6.6,33.6,3,3,0.06,'#ead9ab',{round:true,key:true,label:'Cold sand: near the oak',lp:[5.0,32.6]});
+e('sqlawn','Courthouse square lawn','flat',15,4.9,9,5,0.05,'#8fa25e');
+e('lotsW','Front & back yards, west side','flat',11,23.4,6,13.2,0.03,'#93a868');
+e('lotsE','Front & back yards, east side','flat',19.1,22.6,6.3,12.2,0.03,'#93a868');
+e('radleylot','Radley lot: "swept" slate-gray yard, johnson grass & rabbit-tobacco','flat',11.2,33.4,6.4,4,0.05,'#86847c');
+e('dump','Maycomb town dump','flat',27.6,8.55,1.4,1.9,0.12,'#6e6656');
+e('woods','Woods (Bob Ewell’s kindling)','flat',28.45,5.2,3.1,4,0.04,'#3d5a35');
+e('quarters','The Quarters (outside the southern town limits)','flat',25.1,38.35,9.8,3.3,0.04,'#b9744d');
+e('churchyard','First Purchase churchyard: brick-hard clay','flat',23.4,38.4,2.4,3,0.06,'#a65a3a');
+e('cemetery','Cemetery beside the church','flat',26.7,38.4,3.4,2.8,0.06,'#8d7f62');
+e('eddy',"Barker's Eddy (creek swimming hole)",'flat',28.3,26,3.4,3,0.06,'#5c95b5');
+e('lawnsSouth','Grass, south edge of town','flat',21.5,33,5,4,0.03,'#a3ad74');
+
+// ---------- roads ----------
+road('sqN','North road round the square',[[9.5,1.9],[20.5,1.9]],1,'#b5532f');
+road('sqS','South road round the square',[[9.5,7.9],[20.5,7.9]],1,'#b5532f');
+road('sqW','West road round the square (jail side)',[[10,1.4],[10,8.4]],1,'#b5532f');
+road('sqE','East road round the square',[[20,1.4],[20,8.4]],1,'#b5532f');
+road('mainst','Main residential street (curves at the Radley Place)',[[15,8.4],[15,29.6],[15.6,31.4],[17,33],[18.6,34.1],[19.5,35],[19.5,40]],1.5,'#b5532f');
+road('sidestreet','Side street in front of the Radley house',[[8,30.7],[14.3,30.7]],1.4,'#b5532f',{key:true,label:'The road (side street)',lp:[11.8,30.7]});
+road('backst','The back street (Cecil Jacobs’ long way)',[[23,8.4],[23,33.4],[20,34.6]],0.8,'#b5532f');
+road('meridianhwy','Meridian highway',[[20.5,4.9],[26.2,4.9],[26.2,20],[30,20]],1.2,'#9b4a2c');
+road('dumproad','Dirt road past the dump and the Ewells’',[[26.2,10.2],[29.2,10.2]],0.6,'#a87b4f');
+road('lane','Narrow lane to the Negro settlement (500 yds past the Ewells’)',[[29.2,10.2],[29.2,14.6]],0.5,'#a87b4f');
+road('eddyroad','Dirt road off the highway to Barker’s Eddy (~1 mi from town)',[[28.6,20],[28.6,24.6]],0.5,'#a87b4f');
+road('tracks','Old sawmill tracks',[[15.2,36.45],[30,36.45]],0.4,'#4a3b30',{rail:true});
+e('sidewalkW','West sidewalk (grass in the cracks)','flat',14.12,19.6,0.25,22.4,0.08,'#cfc6b4');
+e('sidewalkE','East sidewalk (grass in the cracks)','flat',15.88,19.6,0.25,22.4,0.08,'#cfc6b4');
+group('roads','Red-clay streets ("red slop" when it rains)',['sqN','sqS','sqW','sqE','mainst','sidestreet','backst']);
+group('sidewalks','Sidewalks with grass growing on them',['sidewalkW','sidewalkE']);
+
+// ---------- courthouse square ----------
+e('courthouse','Maycomb County courthouse (early Victorian, sags)','store',15,4.8,3.6,2.4,1.6,'#ece6d8',{roof:'#8a8478'});
+e('chporch','South porch: heavy 1856 pillars + Greek-revival columns','porch',15,6.3,3.2,0.7,1.6,'#d8d3c6',{cols:5});
+e('chtower','Clock tower with rusty, unreliable clock','tower',15,4.4,1.0,1.0,4.4,'#e2dccd',{roof:'#6d6255'});
+mark('office1','Atticus’s first office (inside courthouse): hat rack, spittoon, checkerboard, Code of Alabama',13.8,4.4,1.75,'#ffb000');
+mark('courtroom','Courtroom: jury on the left under the long windows',16.3,4.6,1.75,'#ffb000');
+['NW','NE','SW','SE'].forEach((k,i)=>e('oak'+k,'Live oak on the square','tree',i%2?18.6:11.4,i<2?3.2:6.6,1.4,1.4,2.2,'#4b6a3c'));
+group('oaks_sq','Live oaks on the square',['oakNW','oakNE','oakSW','oakSE']);
+e('mule1','Bony mule + Hoover cart in the oak shade','prop',11.8,5.8,0.9,0.4,0.45,'#6b5844');
+e('mule2','Mule + wagon under a tree','prop',18.3,5.8,0.9,0.4,0.45,'#6b5844');
+e('mule3','Mule + wagon under a tree','prop',11.6,3.9,0.9,0.4,0.45,'#6b5844');
+group('mules','Mules, Hoover carts & wagons under the trees',['mule1','mule2','mule3']);
+e('hitchrail','Iron public hitching rail (south side)','fencebox',15,7.25,5.6,0.08,0.3,'#3b3b3b');
+['NW','NE','SW','SE'].forEach((k,i)=>e('mp'+k,'Monkey-puzzle bush','bush',i%2?19.2:10.8,i<2?2.7:7.1,0.5,0.5,0.6,'#2f4a2a'));
+group('monkeypuzzle','Monkey-puzzle bushes on each corner',['mpNW','mpNE','mpSW','mpSE']);
+e('countytoilet','County toilet (the courthouse outhouse Mr. Conner was locked in)','house',18.2,6.85,0.55,0.5,0.6,'#bba98a',{roof:'#5b4636'});
+e('pic1','Picnic party','flat',12.6,4.6,0.7,0.5,0.06,'#d24b3e');
+e('pic2','Picnic party','flat',17.6,3.4,0.7,0.5,0.06,'#3e6fd2');
+e('pic3','Picnic party','flat',17.4,6.2,0.7,0.5,0.06,'#e2b23a');
+group('picnic','Picnic parties on the square (trial day)',['pic1','pic2','pic3']);
+e('blackdog','Black dog suffering in the heat','prop',16.9,6.95,0.35,0.15,0.2,'#1d1d1d');
+e('flivver','Borrowed flivver backing round the square','car',20,6.4,0.4,0.8,0.35,'#2d2d2d');
+e('sqlight','Street light at the corner of the square (Atticus waits here)','pole',15.95,8.3,0.1,0.1,1.6,'#444');
+
+// store ring (outer square)
+e('tribune','The Maycomb Tribune (NW corner; Mr. Underwood lives upstairs)','store',9,0.8,1.2,1.0,1.7,'#c9b79a');
+mark('underwood','Mr. Underwood’s upstairs window (shotgun)',9.65,1.0,1.35);
+e('jail','Maycomb Jail: red brick, steel bars, church-like windows','jail',9,2.2,1.2,1.4,2.0,'#a33b2b');
+e('jailcord','Extension cord + light bulb down the jail’s side','prop',9.0,2.95,0.1,0.06,1.4,'#f1e36b');
+e('tyndals','Tyndal’s Hardware','store',9,3.55,1.2,1.1,1.3,'#b8a07c');
+e('jitney','Jitney Jungle (grocery)','store',9,4.75,1.2,1.1,1.2,'#c5b089');
+e('storeW4','Store','store',9,5.9,1.2,1.0,1.2,'#bfae8f');
+e('bank','Maycomb Bank building (Atticus’s later office)','store',9,7.25,1.2,1.5,1.8,'#d1c7b3');
+e('atticuscar','Atticus’s car parked in front of the bank','car',10.05,7.2,0.4,0.75,0.35,'#20262e');
+e('storeSW','Store','store',9,9,1.2,1.2,1.2,'#bfae8f');
+e('elmores','V. J. Elmore’s (the baton)','store',10.95,9,1.6,1.2,1.2,'#c3b08f');
+e('postoffice','Post office (the post office corner)','store',13.45,9,1.6,1.2,1.3,'#d6cdb9');
+e('sinkfields','Sinkfield’s Tavern (the hub Maycomb grew from)','store',16.7,9,1.8,1.2,1.4,'#b49a74');
+e('storeS3','Store','store',18.7,9,1.6,1.2,1.2,'#c6b391');
+e('storeSE','Store','store',21.1,9,1.2,1.2,1.2,'#bfae8f');
+e('storeE1','Store','store',21.1,2.05,1.2,1.1,1.2,'#c6b391');
+e('storeE2','Store','store',21.1,3.45,1.2,1.4,1.2,'#bfae8f');
+e('storeE3','Store','store',21.1,6.25,1.2,1.3,1.2,'#c6b391');
+e('storeE4','Store','store',21.1,7.65,1.2,1.3,1.2,'#bfae8f');
+e('okcafe','O.K. Café (north side of the square)','store',12.6,0.8,1.6,1.0,1.2,'#bda684');
+e('hotel','Hotel','store',14.6,0.8,1.6,1.0,1.8,'#d9cdb4');
+e('drugstore','Maycomb Drugstore (window with enema bags)','store',16.6,0.8,1.6,1.0,1.3,'#c7b393');
+e('barbershop','Barbershop','store',18.5,0.8,1.4,1.0,1.2,'#bfa987');
+e('storeN','Store','store',20.9,0.8,1.6,1.0,1.2,'#c6b391');
+group('storering','Larger square of stores around the courthouse square',['tribune','jail','tyndals','jitney','storeW4','bank','storeSW','elmores','postoffice','sinkfields','storeS3','storeSE','storeE1','storeE2','storeE3','storeE4','storeN','barbershop','drugstore','hotel','okcafe']);
+e('mobcar1','Car from the Meridian highway','car',10,2.7,0.4,0.75,0.35,'#3a3a3a');
+e('mobcar2','Car','car',10,3.6,0.4,0.75,0.35,'#4b4038');
+e('mobcar3','Car','car',10,4.5,0.4,0.75,0.35,'#2f3a33');
+e('mobcar4','Car','car',10,5.4,0.4,0.75,0.35,'#403a46');
+group('mobcars','Four dusty cars stopped at the jail',['mobcar1','mobcar2','mobcar3','mobcar4']);
+
+// ---------- street to the post office corner ----------
+for(let i=0;i<8;i++) e(i?'h8_'+i:'cecil',i?'House on the way to the post office corner':'Cecil Jacobs’ house (next to the post office)','house',13.2,10.15+i*0.875,0.8,0.7,0.8,'#e7e2d4',{roof:'#6b5a4a'});
+group('eight','The eight houses between Mrs. Dubose’s and the post office corner',['cecil','h8_1','h8_2','h8_3','h8_4','h8_5','h8_6','h8_7']);
+for(let i=0;i<6;i++) e('sl'+i,'Street light','pole',i%2?15.95:14.05,10+i*3.6,0.1,0.1,1.6,'#444');
+group('streetlights','Street lights all the way down the street to town',['sl0','sl1','sl2','sl3','sl4','sl5','sqlight']);
+
+// ---------- WEST side (Finch side) ----------
+e('dubose','Mrs. Dubose’s house (dog-trot hall)','house',11.4,18.2,2.2,2.0,1.5,'#e6dccb',{roof:'#5e4a3c',dogtrot:true});
+e('dubose_steps','Mrs. Dubose’s steep front steps','steps',12.75,18.2,0.5,0.7,0.6,'#cfc4b0');
+e('camellias','Mrs. Dubose’s camellia bushes','hedge',13.5,18.2,0.5,2.4,0.45,'#2e5a33',{flowers:'#d23b5a'});
+e('rachel','Miss Rachel Haverford’s house (Dill stays here)','house',11.4,20.9,2.2,1.8,1.5,'#efe7d6',{roof:'#6a4f3d'});
+e('rachel_steps','Miss Rachel’s front steps','steps',12.75,20.9,0.5,0.6,0.4,'#cfc4b0');
+mark('dillswindow','Dill’s window (side of Miss Rachel’s)',11.4,21.85,0.9);
+e('fishpool','Miss Rachel’s fishpool','flat',9.3,20.3,1.0,0.8,0.08,'#4f86a8',{round:true});
+e('collards','Miss Rachel’s collard patch','hedge',9.3,22.0,2.4,0.6,0.2,'#557a3a');
+fence('wirefence','Wire fence: Miss Rachel’s / Finch back yard',[[8,22.4],[11,22.4]],0.35,'#888','wire');
+fence('lowwall','Low wall between Miss Rachel’s yard and the Finch driveway',[[11,22.4],[14,22.4]],0.25,'#bdb3a2','wall');
+e('driveway','Finch driveway','flat',12.5,22.75,3,0.6,0.06,'#a99c86');
+e('familycar','Atticus’s car (Finch driveway)','car',13.3,22.75,0.75,0.4,0.35,'#20262e',{rot:90});
+e('finch','Finch house (Atticus, Jem, Scout, Calpurnia)','house',11.6,24.3,2.6,2.2,1.8,'#f4f1e8',{roof:'#6b4a3a'});
+e('finch_porch','Finch front porch','porch',13.15,24.3,0.5,2.2,1.0,'#ddd6c6',{cols:3,alongZ:true});
+e('wisteria','Wisteria vine at the end of the porch','bush',13.25,25.35,0.35,0.35,0.9,'#8a6bb3');
+e('porchswing','Porch swing','prop',13.2,23.6,0.15,0.5,0.25,'#7b5a3f');
+e('finchyard','Finch front yard','flat',13.7,24.3,0.55,2.8,0.05,'#9db070',{key:true,label:'Finch front yard',lp:[13.7,25.4]});
+e('backsteps','Finch back steps','steps',10.05,24.3,0.5,0.7,0.35,'#cfc4b0');
+e('chinaberry1','Giant chinaberry tree','tree',8.9,23.3,1.1,1.1,2.6,'#557a3a');
+e('chinaberry2','Giant chinaberry tree','tree',8.9,24.9,1.1,1.1,2.6,'#557a3a');
+group('chinaberry','Twin chinaberry trees',['chinaberry1','chinaberry2']);
+e('treehouse','Treehouse between the chinaberries','box',8.9,24.1,0.8,0.8,0.4,'#8b6a48',{y:1.6});
+fence('backfence','Finch back fence (it squeaks)',[[8,22.4],[8,25.6]],0.45,'#a08060','picket');
+e('houseA','Neighbor’s house (unnamed)','house',11.6,26.7,2.0,1.6,1.4,'#e7e2d4',{roof:'#6b5a4a'});
+e('furniture','Miss Maudie’s furniture + her oak rocking chair','prop',13.45,26.7,0.7,0.6,0.35,'#7a5534');
+e('houseB','Neighbor’s house (unnamed)','house',11.6,28.85,2.0,1.6,1.4,'#e7e2d4',{roof:'#6b5a4a'});
+e('lightpole','Light-pole on the corner (its street light)','pole',14.05,29.85,0.18,0.18,2.0,'#4a4a4a',{key:true,label:'Corner street light'});
+
+// ---------- Radley Place ----------
+e('radley','Radley house: low, once white, gone slate-gray, green shutters, rotted shingles, no screen doors','house',11.3,33.0,3.0,1.8,1.2,'#6f6f6a',{roof:'#3f3a35',shutters:'#3f6b45'});
+e('radley_porch','Radley deep front porch (brown door)','porch',11.3,31.85,2.6,0.6,0.9,'#5d5c57',{cols:4});
+e('radley_steps','Radley front steps','steps',11.3,31.45,0.6,0.3,0.25,'#77756d');
+mark('radley_window','Long shuttered window left of the brown door (view to the post office corner)',12.3,32.05,0.75);
+e('cannas','Mrs. Radley’s cannas at the porch edge','bush',10.0,31.65,0.3,0.3,0.45,'#d2502c');
+fence('radley_picket','Remains of a picket fence ("drunkenly" guarding the yard)',[[8,31.42],[11.8,31.42],[12.9,31.42],[14.3,31.42]],0.35,'#9a958a','picket');
+e('radley_gate','Radley gate hanging on a homemade hinge','gate',12.35,31.42,0.6,0.08,0.4,'#8d887d');
+e('radoak1','Oak keeping the sun off the Radley house','tree',9.0,33.6,1.3,1.3,2.4,'#3f5a35');
+e('radoak2','Oak keeping the sun off the Radley house','tree',13.8,33.5,1.3,1.3,2.4,'#3f5a35');
+group('radley_oaks','Oak trees around the Radley house',['radoak1','radoak2']);
+e('liveoak1','Live oak at the edge of the Radley lot','tree',8.6,31.9,1.1,1.1,2.3,'#4b6a3c');
+e('liveoak2','Live oak with the knot-hole','tree',9.6,31.9,1.1,1.1,2.3,'#4b6a3c');
+group('liveoaks2','Two live oaks at the edge of the Radley lot',['liveoak1','liveoak2']);
+mark('knothole','Knot-hole with tinfoil (eye level)',9.6,31.6,0.55,'#e9eef2');
+e('roots','Oak root growing into the road (Scout trips)','prop',9.2,31.0,0.6,0.15,0.08,'#5b4130',{key:true,label:'Root in the road (Scout trips)'});
+e('radley_back','Radley back porch: 2 doors, 2 dark windows, two-by-four post, Franklin stove, hat-rack mirror','porch',11.3,34.15,3.0,0.5,0.9,'#5d5c57',{cols:2});
+mark('radley_sidewin','Side window with the hanging shutter',9.75,33.1,0.85);
+fence('radley_backfence','High wire fence at the rear of the Radley lot',[[8,35.35],[14.4,35.35]],0.7,'#999','wire');
+e('radley_garden','Radley garden (inside the rear fence)','flat',11.4,34.85,2.8,0.8,0.08,'#6d7d44');
+e('radley_outhouse','Narrow wooden outhouse','house',13.6,34.8,0.4,0.4,0.7,'#7a6047',{roof:'#4a3a2c'});
+e('chickenyard','Radley chickenyard','flat',8.95,34.8,1.6,1.0,0.06,'#8f7d5c');
+e('pecan1','Tall pecan tree dropping nuts into the schoolyard','tree',8.5,34.6,1.0,1.0,2.6,'#5c7a3e');
+e('pecan2','Tall pecan tree','tree',9.3,35.2,1.0,1.0,2.6,'#5c7a3e');
+group('chickenpecans','Radley chickenyard with tall pecan trees',['chickenyard','pecan1','pecan2']);
+mark('pants','Where Jem’s pants caught on the fence',10.4,35.35,0.6,'#ff8a00');
+
+// ---------- school ----------
+e('bigoak','The big oak: single, ancient (two children can’t reach around it)','tree',6.6,33.6,2.4,2.4,3.2,'#3f5a35',{trunk:0.8,key:true,label:'BIG OAK (single, ancient)',lp:[6.6,35.0]});
+fence('schoolfence','Fence between the schoolyard and Deer’s Pasture',[[1.4,30],[8,30]],0.35,'#999','wire');
+e('grammarschool','Maycomb grammar school','store',11.2,37.6,4.4,2.4,1.8,'#a85a3e');
+e('highschool','High school with the auditorium (lights blazing)','store',4.0,37.8,4.4,3.2,2.1,'#9c4f38',{lit:true,key:true,label:'High school auditorium (pageant)'});
+mark('attackspot','The attack: past the oak, a few yards from the road',7.6,32.4,0.3,'#ff3b30');
+Object.assign(EL[EL.length-1],{key:true,label:'ATTACK: a few yards from the road'});
+
+// ---------- EAST side (Maudie side) ----------
+e('avery','Boarding house where Mr. Avery lives','house',18.6,18.2,2.2,1.8,2.0,'#e9e4d6',{roof:'#6a5646'});
+e('avery_porch','Mr. Avery’s porch (sneezing till nine)','porch',17.25,18.2,0.5,1.8,1.0,'#d8d0bf',{cols:3,alongZ:true});
+e('houseE1','Neighbor’s house (unnamed)','house',18.6,20.9,2.0,1.6,1.5,'#e7e2d4',{roof:'#6b5a4a'});
+e('stephanie','Miss Stephanie Crawford’s house','house',18.6,24.0,2.0,1.8,2.2,'#ede3cf',{roof:'#5c4a3d'});
+mark('stephanie_window','Miss Stephanie’s upstairs window',17.55,24.0,1.7);
+e('maudie','Miss Maudie Atkinson’s house (tin roof; burns down)','house',18.6,26.9,2.2,1.8,2.2,'#f6f3ea',{roof:'#b9bec4'});
+e('maudie_porch','Miss Maudie’s upstairs porch + pillar (Mr. Avery slides down)','porch',17.25,26.9,0.5,1.8,2.0,'#e3ddcf',{cols:3,alongZ:true});
+mark('maudie_room','Upstairs front room where Miss Caroline boards',17.5,26.4,1.75);
+e('azalea1','Miss Maudie’s azaleas','bush',16.6,26.1,0.45,0.45,0.4,'#e06aa0');
+e('azalea2','Miss Maudie’s azaleas','bush',16.6,27.7,0.45,0.45,0.4,'#e06aa0');
+group('azaleas','Miss Maudie’s azaleas (keep out!)',['azalea1','azalea2']);
+e('mpecan1','Miss Maudie’s pecan tree','tree',20.9,26.3,1.1,1.1,2.6,'#5c7a3e');
+e('mpecan2','Miss Maudie’s pecan tree','tree',21.4,27.7,1.1,1.1,2.6,'#5c7a3e');
+group('maudie_pecans','Miss Maudie’s pecan trees (east of her house)',['mpecan1','mpecan2']);
+e('moon','The moon rising in the east','moon',23.2,27,0.9,0.9,0.9,'#f4f0d8',{y:6});
+e('hydrant','Fire hydrant (hose bursts)','prop',16.15,25.6,0.15,0.15,0.3,'#c8312b');
+e('roofman1','Man on the next roof beating out sparks','prop',18.6,24.0,0.15,0.15,0.35,'#2b2b2b',{y:2.7});
+e('roofman2','Man on the next roof beating out sparks','prop',18.6,29.6,0.15,0.15,0.35,'#2b2b2b',{y:2.0});
+group('roofmen','Men on the adjacent roofs with blankets',['roofman1','roofman2']);
+e('houseE2','Neighbor’s house (unnamed)','house',18.6,29.6,2.0,1.6,1.5,'#e7e2d4',{roof:'#6b5a4a'});
+e('truck1','Maycomb fire truck (pushed back to town)','car',15,24.6,0.5,1.1,0.45,'#c8312b');
+e('truck2','Abbottsville fire truck','car',15,26.2,0.5,1.1,0.45,'#d1442f');
+e('truck3','Clark’s Ferry fire truck (60 miles away)','car',15,27.8,0.5,1.1,0.45,'#b8352a');
+group('firetrucks','Three fire trucks in front of Miss Maudie’s',['truck1','truck2','truck3']);
+
+// ---------- south edge, Quarters ----------
+mark('mark500','About 500 yards past the Radley Place (squeezed to fit)',19.5,35.6,0.3,'#ff8a00');
+e('harryj','Harry Johnson’s house (drives the Mobile bus; owns Tim Johnson)','house',21.6,35.2,1.4,1.0,1.1,'#e2dccb',{roof:'#6b5a4a'});
+label('townlimits','Southern town limits',17,36.1);
+e('firstpurchase','First Purchase African M.E. Church: paint-peeled frame','house',23.4,38.6,1.6,2.2,1.5,'#d9d2c4',{roof:'#6d6255'});
+e('steeple','Steeple and bell (the only ones in Maycomb)','tower',23.4,37.35,0.6,0.6,3.4,'#d9d2c4',{roof:'#6d6255'});
+mark('church_int','Inside: kerosene lamps, pine benches, oak pulpit, “God Is Love” banner, print of The Light of the World',23.4,38.9,1.6,'#ffb000');
+e('grave1','Grave: colored glass & Coca-Cola bottles','prop',25.6,37.6,0.3,0.15,0.3,'#8b8b85');
+e('grave2','Grave with a lightning rod','prop',26.6,38.2,0.3,0.15,0.5,'#8b8b85');
+e('grave3','Infant grave with candle stumps','prop',27.6,38.9,0.25,0.12,0.25,'#8b8b85');
+e('grave4','Crumbling tombstone','prop',25.8,39.3,0.3,0.15,0.35,'#8b8b85');
+group('graves','Graves: tombstones, glass, bottles, lightning rods, candles',['grave1','grave2','grave3','grave4']);
+e('calhouse','Calpurnia’s house (assumed: in the Quarters)','house',21.3,39.1,1.0,0.8,0.8,'#cdb89a',{roof:'#5b4636'});
+e('qcabin1','Cabin in the Quarters','house',29.1,37.6,0.9,0.7,0.7,'#a88d6b',{roof:'#5b4636'});
+e('qcabin2','Cabin in the Quarters','house',29.1,39.2,0.9,0.7,0.7,'#a88d6b',{roof:'#5b4636'});
+
+// ---------- east band: dump, Ewells, settlement, Link Deas, Barker's Eddy ----------
+e('linkstore','Link Deas’s store','store',24.5,7.0,1.4,1.2,1.2,'#b9a07a');
+e('linkhouse','Link Deas’s house','house',24.5,11.4,1.4,1.2,1.2,'#e2dccb',{roof:'#6b5a4a'});
+e('spring','Spring at one end of the dump (Ewells’ water)','flat',26.95,7.7,0.5,0.5,0.08,'#5aa0c8',{round:true});
+e('ewellyardflat','Ewells’ dirty yard','flat',29.15,8.6,1.5,2.1,0.06,'#7d6e58');
+e('ewellcabin','Ewell cabin: plank + corrugated iron, flattened-tin-can roof, on 4 limestone lumps, open windows','house',29.15,8.3,1.0,0.9,0.8,'#7b6b55',{roof:'#9aa0a6',stilts:true});
+fence('ewellfence','Fence of tree limbs, broomsticks & tool heads with barbed wire',[[28.4,7.5],[29.9,7.5],[29.9,9.65],[28.4,9.65],[28.4,7.5]],0.4,'#6b5a45','limbs');
+e('crazygate','The Ewells’ crazy gate','gate',28.9,9.65,0.5,0.08,0.4,'#6b5a45');
+e('modelt','Model-T Ford on blocks','car',28.75,9.1,0.35,0.6,0.3,'#2a2a2a');
+e('dentistchair','Discarded dentist’s chair','prop',29.6,9.2,0.2,0.2,0.3,'#d9d9d9');
+e('icebox','Ancient icebox','prop',29.6,7.9,0.2,0.2,0.35,'#ecebe4');
+e('junk','Old shoes, table radios, picture frames, fruit jars + orange chickens','prop',28.8,7.9,0.3,0.25,0.12,'#c47a33');
+group('ewellyard','Ewell yard junk',['ewellyardflat','modelt','dentistchair','icebox','junk']);
+e('geraniums','Six slop jars of red geraniums along the fence','hedge',29.15,7.62,1.2,0.15,0.2,'#a33',{flowers:'#ff2a2a'});
+for(let i=0;i<3;i++) e('scabin'+i,'Cabin in the Negro settlement','house',27.8+(i%2)*1.4,15.4+i*1.1,1.0,0.8,0.7,'#a88d6b',{roof:'#5b4636'});
+e('settlementflat','Negro settlement (Tom Robinson’s home)','flat',28.6,16.5,2.8,3.6,0.04,'#a98d61');
+group('settlement','The little settlement beyond the dump (Tom & Helen Robinson)',['settlementflat','scabin0','scabin1','scabin2']);
+e('cottonwagon','Cotton wagon on the highway (a ride to the Eddy)','car',27.4,20,0.9,0.45,0.4,'#7a5534',{rot:90});
+
+// ---------- west edge: signs, Dew-Drop ----------
+sign('sign_landing','Signpost: Finch’s Landing',2.2,2.6,'← Finch’s Landing 20 mi W');
+sign('sign_junction','Signpost: Maycomb Junction',2.2,5.6,'← Abbott County, across the river • Maycomb Junction 14 mi (train from Meridian)');
+sign('sign_abbottsville','Signpost: Abbottsville',2.2,8.6,'← Abbottsville: bus on Sundays, picture show');
+e('dewdrop','Dew-Drop Inn & Fishing Camp (riverside gambling hall)','house',2.6,13.0,1.6,1.2,1.0,'#b49a74',{roof:'#5b4636'});
+sign('sign_meridian','Signpost: Meridian',29.4,21.2,'Meridian, Miss. →');
+sign('sign_clarks','Signpost: Clark’s Ferry',29.3,29.4,'Clark’s Ferry 60 mi →');
+sign('sign_mobile','Signpost: Mobile bus',29.3,31.6,'Mobile bus route →');
+sign('sign_hounds','Signpost: county hounds',29.3,33.8,'County hounds: 10 mi out the road →');
+
+// ---------- zone labels ----------
+label('zone_business','Business section (up the street past Mrs. Dubose’s)',11.5,13.5);
+label('eddylabel','Barker\u2019s Eddy',28.3,25.2);
+label('zone_south','Southern neighborhood (the kids’ old territory)',11,27.4);
+
+// ---------- routes (shown when a quote needs them) ----------
+path('boundary','Summer boundary: within calling distance of Calpurnia',[[8.1,16.9],[16.1,16.9],[16.1,31.6],[8.1,31.6],[8.1,16.9]],'#ff8a00');
+path('telescope','Line of sight: treehouse to schoolyard (two-power telescope)',[[8.9,24.1],[5.2,32.5]],'#ffd400');
+path('route_kidsrun','Kids’ run up the sidewalk to meet Atticus',[[13.9,24.3],[14.1,23.5],[14.1,10],[13.9,9.7]],'#ff8a00');
+path('route_upstreet','Up the street past Mrs. Dubose’s to the business section',[[15.9,24.6],[15.9,9.7],[16,8.6]],'#ffd400');
+path('route_atticus','Atticus’s walk: bank → home (4 trips a day ≈ 2 miles)',[[9.7,7.4],[10.3,7.9],[15,7.9],[14.6,8.6],[14.6,24.3],[13.9,24.3]],'#5ad1ff');
+path('route_cecil','Cecil Jacobs’ long way round (1 mile a day)',[[13.65,10.15],[14.6,9.8],[15,7.9],[23,7.9],[23,33.4],[20,34.6],[19.5,35.9],[16.4,36],[13.6,37.3]],'#c86bff');
+path('route_escape','Escape from the Radley back yard',[[10.2,35.6],[7.4,34.6],[5.4,31],[5.4,29.4],[8,24.3],[10.05,24.3]],'#ff3b30');
+path('route_jem','Jem goes back for his pants',[[10.05,24.3],[7.6,24.6],[5.8,28],[5.8,31.5],[6.5,35.9],[10.4,35.6]],'#c86bff');
+path('route_cal','Atticus drives Calpurnia home',[[13.3,22.75],[14.6,22.9],[14.6,29.6],[15.3,31.6],[18.9,34.6],[19.2,38.6],[20.6,39.1]],'#5ad1ff');
+path('route_tim','Tim Johnson walks the inner rim of the curve',[[19.0,36.5],[18.9,35.2],[17.5,34.2],[15.8,32.6],[15.0,31.4],[14.6,30.4]],'#ff3b30');
+path('route_mob','Four cars: Meridian hwy → around the square → past the bank → jail',[[26.2,4.9],[20,4.9],[20,7.9],[10,7.9],[10,2.4]],'#ff3b30');
+path('route_kidsjail','Kids’ dash: across the square → Jitney Jungle door → Tyndal’s door',[[14.6,8.2],[12.6,6.4],[11,5],[9.7,4.75],[9.7,3.55]],'#ffd400');
+path('route_south','Folks from the south end of the county pass the Finch house',[[19.5,40],[19.5,35],[17,33],[15.4,30.8],[15.4,24.3],[15.4,9]],'#ffd400');
+path('route_helenshort','Helen’s short way (the public road past the Ewells’)',[[28.4,16.2],[29.2,14.6],[29.2,10.4],[26.2,10.4],[25.3,11.4]],'#ff3b30');
+path('route_helenlong','Helen’s long way round (nearly a mile extra)',[[28.2,16.6],[28,19.6],[26.4,19.6],[26.4,11.8],[25.3,11.6]],'#5ad1ff');
+path('route_tomfamily','Off the highway, by the dump, past the Ewells’, down the lane',[[26.2,8],[26.2,10.2],[29.2,10.2],[29.2,15.4],[28.4,15.6]],'#ffd400');
+path('route_pageant','Pageant night, way there: home → corner → past the Radley Place → schoolyard → big oak → high school',[[13.9,24.3],[14.1,25],[14.1,29.6],[13,30.7],[9.2,30.9],[7.9,31.2],[7.7,33.2],[6.4,35.4],[4.9,36.2]],'#c86bff');
+Object.assign(EL[EL.length-1],{key:true,label:'Way there',lp:[8.2,34.3]});
+path('route_return','Pageant night, way back: auditorium → dark schoolyard → cold sand → big oak → toward the road (attack)',[[3.4,36.2],[4.4,34.9],[5.4,34.0],[6.4,32.9],[7.6,32.4],[7.95,31.6]],'#ff3b30');
+Object.assign(EL[EL.length-1],{key:true,label:'Way back',lp:[3.6,34.4]});
+path('route_boo','Boo Radley carries Jem home: road → corner → across the Finch front yard',[[7.6,32.4],[8.4,30.8],[13.4,30.7],[14.1,29.6],[14.1,25.4],[13.6,24.8]],'#ff8a00');
+Object.assign(EL[EL.length-1],{key:true,label:'Man carries Jem home',lp:[14.1,27.6]});
+path('route_escort','Scout walks Boo home: down the sidewalk → corner → gate → porch',[[13.4,24.3],[14.1,24.9],[14.1,29.8],[12.4,30.9],[12.35,31.5],[11.3,31.8]],'#5ad1ff');
+path('viewline','View from the Radley porch up the street to town',[[12.3,32.0],[14.6,29.5],[15,10],[13.5,9.6]],'#ffd400');
+
+window.MAYCOMB_EL = EL;
+
+// ---------- the 92 quotes ----------
+// [n, student, page, opening words, short tag, details to show, element ids]
+const Q = [
+[1,'Nihaar','5','Maycomb, some twenty miles east','Finch’s Landing, county seat, Atticus’s first office',['Signpost: Finch’s Landing 20 mi west','Courthouse = county seat','Inside the courthouse: hat rack, spittoon, checkerboard, unused Code of Alabama'],['sign_landing','courthouse','office1']],
+[2,'Nihaar','5–6','Maycomb was an old town','Tired old town in the heat',['Red-clay streets ("red slop")','Grass on the sidewalks','Sagging courthouse','Black dog in the heat','Bony mules + Hoover carts under the live oaks'],['roads','sidewalks','courthouse','blackdog','mules','oaks_sq']],
+[3,'Nihaar','6','People moved slowly then.','The square, its stores, the county line',['Courthouse square people amble across','Stores around the square','Board border = Maycomb County boundary'],['sqlawn','storering','countyline']],
+[4,'Nihaar','6','We lived on the main','Finch house on the main street',['Finch house on the main residential street'],['finch','mainst']],
+[5,'Nihaar','7','[O]ur summertime boundaries (within calling','The kids’ summer boundaries',['Mrs. Dubose two doors north','Radley Place three doors south','Dashed boundary line'],['boundary','dubose','radley']],
+[6,'Nihaar','7','[She] heard something next door','Miss Rachel’s collard patch',['Collard patch next door','Wire fence between the yards'],['collards','wirefence']],
+[7,'Nihaar','8','Routine contentment was: improving','The treehouse',['Treehouse resting between two giant chinaberry trees in the back yard'],['treehouse','chinaberry']],
+[8,'Nihaar','9','The Radley Place fascinated Dill.','The Radley Place up close',['Light-pole on the corner','House juts into a sharp curve','Low house, once white, now slate-gray; deep porch; green shutters','Rain-rotted shingles; oaks block the sun','Broken picket fence; "swept" yard with johnson grass and rabbit-tobacco','Radley gate'],['lightpole','mainst','radley','radley_porch','radley_oaks','radley_picket','radleylot','radley_gate']],
+[9,'Nihaar','9','[H]e would cut across','Schoolyard behind the Radley lot',['Sidewalk opposite the Radley Place','School grounds touch the back of the Radley lot','Pecan trees in the Radley chickenyard'],['sidewalkE','schoolyard','grammarschool','chickenpecans']],
+[10,'Nihaar','10','The shutters and doors of','Shut tight on Sundays',['Shutters and doors closed','Front steps','No screen doors'],['radley','radley_steps']],
+[11,'Nihaar','10','[T]hey hung around the barbershop','Where young Boo\u2019s gang went',['Barbershop on the square','Bus to Abbottsville / picture show','Dew-Drop Inn & Fishing Camp on the river'],['barbershop','sign_abbottsville','dewdrop']],
+[12,'Nihaar','11','[T]he boys backed around the','The flivver and Mr. Conner',['Borrowed flivver backing round the square','Courthouse outhouse where Mr. Conner was locked in'],['flivver','countytoilet']],
+[13,'Nihaar','12','My memory came alive to','Mrs. Radley’s cannas',['Front door, edge of porch','Cannas being watered'],['radley_porch','cannas']],
+[14,'Nihaar','14','This was enough to make','Jem at the light-pole',['Corner light-pole','Gate on its homemade hinge'],['lightpole','radley_gate']],
+[15,'Nihaar','16','We left the corner, crossed','Crossing the side street',['Side street running in front of the Radley house','Stop at the gate'],['sidestreet','radley_gate']],
+[16,'Nihaar','17','Hours of winter had found','Spying from the treehouse',['Treehouse looks over the schoolyard','Telescope sightline'],['treehouse','telescope','schoolyard']],
+[17,'Nihaar','18','[Miss Caroline] boarded across the','Miss Maudie’s, across and one door down',['Miss Maudie’s house across the street, one door down','Her upstairs front room'],['maudie','maudie_room']],
+[18,'Nihaar','31','[W]hen Jem and I raced','Racing to meet Atticus',['Run up the sidewalk','Atticus rounds the post office corner'],['route_kidsrun','postoffice']],
+[19,'Nihaar','33','Atticus stood up and walked','The wisteria',['Finch front porch','Wisteria vine at the end of the porch'],['finch_porch','wisteria']],
+[20,'Nihaar','37','Two live oaks stood at','The knot-hole tree',['Two live oaks on the Radley lot edge','Roots make the side-road bumpy','Knot-hole with tinfoil'],['liveoaks2','knothole','sidestreet']],
+[21,'Nihaar','39','Cecil Jacobs, who lived at','Cecil Jacobs’ mile',['Cecil’s house next to the post office','His 1-mile detour around the Radley Place and Mrs. Dubose','Mrs. Dubose two doors up'],['cecil','postoffice','route_cecil','dubose']],
+[22,'Nihaar','39','Cecil goes by the back','The back street',['Back street all the way around by town'],['backst','route_cecil']],
+[23,'Nihaar','40','[H]e had ridden the train','Dill’s train ride',['Meridian → Maycomb Junction (in Abbott County)'],['sign_junction']],
+[24,'Nihaar','47','Jem and I had always','Miss Maudie’s yard',['Her yard','Her azaleas'],['maudie','azaleas']],
+[25,'Nihaar','56','Jem asked him if we','Miss Rachel’s fishpool',['Fishpool','Low wall between Miss Rachel’s yard and the Finch driveway'],['fishpool','lowwall','driveway']],
+[26,'Nihaar','56','He pointed to the east.','Moonrise',['Moon rising in the east behind Miss Maudie’s pecan trees'],['moon','maudie_pecans']],
+[27,'Nihaar','57','Mr. Avery boarded across the','Mr. Avery’s porch',['Boarding house across from Mrs. Dubose','Porch where he sits and sneezes'],['avery','avery_porch']],
+[28,'Nihaar','58','We thought it was better','Under the back fence',['High wire fence at the rear of the Radley lot','Large garden','Narrow wooden outhouse'],['radley_backfence','radley_garden','radley_outhouse']],
+[29,'Nihaar','58–59','The back of the Radley','The Radley back porch',['Ramshackle porch the width of the house','Two doors, two dark windows','Two-by-four post','Franklin stove + hat-rack mirror'],['radley_back']],
+[30,'Nihaar','59','We crept to the side','The side window',['Window with the hanging shutter (sill taller than Jem)'],['radley_sidewin']],
+[31,'Nihaar','60','Jem held the bottom wire','Jem caught in the fence',['Bottom wire of the back fence','Schoolyard’s solitary oak','Where Jem’s pants were left'],['radley_backfence','bigoak','pants']],
+[32,'Nihaar','60','We ran across the schoolyard','The escape home',['Across the schoolyard','Under the fence into Deer’s Pasture','Over the Finch back fence to the back steps'],['route_escape','schoolfence','deerspasture','backfence','backsteps']],
+[33,'Nihaar','64','He went the back way','Jem goes back',['Through Deer’s Pasture, across the schoolyard, around to the fence','Back fence squeaks'],['route_jem','deerspasture','backfence']],
+[34,'David','77','Calpurnia glanced up at the','Atticus drives Calpurnia home',['Atticus’s car','Drive to Calpurnia’s house'],['familycar','route_cal','calhouse']],
+[35,'David','78','When the men attached its','The hydrant',['Hydrant; the hose bursts'],['hydrant']],
+[36,'David','78','The men of Maycomb, in','Saving Miss Maudie’s furniture',['Furniture carried to a yard across the street','Her oak rocking chair'],['furniture','maudie']],
+[37,'David','79','I looked up to see','Mr. Avery slides down the pillar',['Upstairs porch','Pillar he slides down'],['maudie_porch']],
+[38,'David','80','Miss Maudie’s tin roof quelled','The house collapses',['Tin roof','Men on the neighboring roofs with blankets'],['maudie','roofmen']],
+[39,'David','80','They pushed the Maycomb fire','Three fire trucks',['Maycomb truck pushed back to town','Abbottsville truck','Clark’s Ferry truck (60 mi away)'],['firetrucks','sign_clarks']],
+[40,'David','86','He lives in that little','Tom Robinson’s home',['Settlement beyond the town dump'],['settlement','dump']],
+[41,'David','105','We had gone about five','500 yards past the Radley Place',['Marker about 500 yards beyond the Radley Place (squeezed to fit the board)'],['mark500']],
+[42,'David','105','Tim Johnson was the property','Harry Johnson’s house',['Mobile bus driver','Southern edge of town'],['harryj','sign_mobile']],
+[43,'David','108','Tim Johnson came into sight','The mad dog’s path',['Inner rim of the curve, alongside the Radley house'],['route_tim']],
+[44,'David','114','When we were small, Jem','Southern neighborhood vs. business section',['Southern neighborhood','Up the street past Mrs. Dubose’s to the business section'],['zone_south','zone_business','route_upstreet','dubose']],
+[45,'David','114','Mrs. Dubose lived alone except','Mrs. Dubose’s house',['Two doors up from the Finches','Steep front steps','Dog-trot hall'],['dubose','dubose_steps']],
+[46,'David','115','Jem, having survived Boo Radley','Running to the post office corner',['Miss Rachel’s front steps (where they used to wait)','Run to the post office corner'],['rachel_steps','route_kidsrun','postoffice']],
+[47,'David','116','I had long had my','The baton',['V. J. Elmore’s store'],['elmores']],
+[48,'David','117','I was terrified. The O.K.','O.K. Café',['North side of the square'],['okcafe']],
+[49,'David','118','He did not begin to','The camellias',['Mrs. Dubose’s camellia bushes'],['camellias']],
+[50,'Nitish','134','First Purchase African M.E. Church','First Purchase Church',['In the Quarters, outside the southern town limits','Across the old sawmill tracks','Paint-peeled frame building','Steeple and bell'],['firstpurchase','steeple','quarters','tracks','townlimits']],
+[51,'Nitish','134–135','The churchyard was brick-hard clay','Churchyard and cemetery',['Brick-hard clay churchyard','Crumbling tombstones; colored glass & Coca-Cola bottles','Lightning rods; candle stumps on infant graves'],['churchyard','cemetery','graves']],
+[52,'Nitish','136','First Purchase was unceiled and','Inside First Purchase',['Kerosene lamps on brass brackets','Pine benches','Rough oak pulpit','“God Is Love” banner + Hunt print'],['church_int']],
+[53,'Nitish','147','The tribe of which Burris','The Ewells’ plot',['Same plot behind the dump for three generations'],['ewellcabin','dump']],
+[54,'Nitish','148','Maycomb grew and sprawled out','Sinkfield’s Tavern',['The hub the town grew out from'],['sinkfields']],
+[55,'Nitish','153','We would see only a','The drugstore window',['Maycomb Drugstore window','Countrywomen in a Hoover cart'],['drugstore','mules']],
+[56,'Nitish','159','His infallible sense of direction','Abbott County across the river',['River = county line','Abbott County on the far side'],['river','sign_junction']],
+[57,'Nitish','159','[G]ot off at Maycomb Junction.','Dill’s walk',['Maycomb Junction 14 mi; he walked 10–11 of them'],['sign_junction']],
+[58,'Nitish','169','We leaped over the driveway','Dill’s window',['Driveway wall','Through Miss Rachel’s side yard to Dill’s window'],['lowwall','dillswindow']],
+[59,'Nitish','169','In Maycomb he walked to','Atticus’s walk to work',['Office and back 4 times a day ≈ 2 miles'],['route_atticus']],
+[60,'Nitish','169–170','We went by Mrs. Dubose’s','Night walk to town',['Mrs. Dubose’s empty house; camellias in weeds','Eight more houses to the post office corner','Monkey-puzzle bushes; iron hitching rail; county toilet','Larger square of stores','Atticus’s office in the Maycomb Bank building; car parked in front'],['dubose','camellias','eight','postoffice','monkeypuzzle','hitchrail','countytoilet','storering','bank','atticuscar']],
+[61,'Nitish','170–171','Mr. Underwood not only ran','The Tribune and the jail',['Tribune office on the NW corner; Underwood lives above','Jail wedged between Tyndal’s Hardware and the Tribune','Red brick, thick steel bars, church-like windows'],['tribune','jail','tyndals']],
+[62,'Nitish','171','A long extension cord ran','Atticus’s light at the jail',['Extension cord from a 2nd-floor window down the side of the jail'],['jailcord']],
+[63,'Nitish','171','We were taking a short','The four cars',['Cars from the Meridian highway','Around the square, past the bank, stop at the jail'],['route_mob','mobcars','meridianhwy','bank']],
+[64,'Nitish','171','We streaked across the square','Hiding in doorways',['Jitney Jungle door','Tyndal’s Hardware door'],['route_kidsjail','jitney','tyndals']],
+[65,'Nitish','175','Mr. Underwood and a double-barreled','Underwood’s shotgun',['Window above the Tribune office'],['underwood','tribune']],
+[66,'Nitish','180','People from the south end','Trial-day traffic',['Folks from the south end pass the Finch house'],['route_south','finch']],
+[67,'Nitish','182','There was no room at','Trial day on the square',['Hitching rail full','Mules and wagons under every tree','Picnic parties'],['hitchrail','mules','picnic']],
+[68,'Nitish','184–185','The Maycomb County courthouse was','The courthouse’s two faces',['Heavy south-porch pillars left from the 1856 fire','Early Victorian from the north','Greek-revival columns + clock tower with a rusty clock'],['courthouse','chporch','chtower']],
+[69,'Nitish','187','The jury sat to the','The courtroom',['Jury on the left, under the long windows'],['courtroom']],
+[70,'Jayden','193–195','Maycomb’s Ewells lived behind the','The Ewell place',['Cabin behind the dump: planks + corrugated iron, flattened-tin-can roof, 4 limestone lumps, open windows','Fence of limbs, broomsticks, tool heads, barbed wire','Yard: Model-T on blocks, dentist’s chair, icebox, shoes, radios, frames, jars, chickens','Six slop jars of red geraniums','Dirt road from the highway past the dump to the settlement 500 yds on'],['ewellcabin','ewellfence','ewellyard','geraniums','dumproad','lane','settlement','dump']],
+[71,'Jayden','196','‘I was comin’ in from','Coming in from the woods',['Woods with kindling','The fence'],['woods','ewellfence']],
+[72,'Jayden','208','[T]he family hauled its water','The spring',['Spring at one end of the dump; cleared area round it'],['spring','dump']],
+[73,'Jayden','236','[T]hey’d overrun the drugstore, the','Supper-time crowds',['Drugstore','O.K. Café','Hotel'],['drugstore','okcafe','hotel']],
+[74,'Jayden','242','‘It ain’t right,’ he muttered','Atticus under the street light',['Corner of the square','Street light'],['sqlight']],
+[75,'Nathan','273','Barker’s Eddy is at the','Barker’s Eddy',['Dirt road off the Meridian highway, ~1 mile from town','Creek','Rides on cotton wagons'],['eddy','eddyroad','meridianhwy','cottonwagon']],
+[76,'Nathan','274','They turned off the highway','Drive to Helen Robinson’s',['Off the highway, by the dump, past the Ewells’, down the lane'],['route_tomfamily','dumproad','lane','settlement']],
+[77,'Nathan','277','School started, and so did','Back to school',['Daily trips past the Radley Place','High school beyond the grammar school'],['radley','grammarschool','highschool']],
+[78,'Nathan','285','[Helen] had to walk nearly','Helen’s long way',['Nearly a mile out of her way to avoid the Ewells'],['route_helenlong']],
+[79,'Nathan','285–286','Mr. Link closed his store...and','Link Deas walks Helen home',['Link’s store','The short way past the Ewells’','The crazy gate'],['linkstore','route_helenshort','crazygate']],
+[80,'Nathan','286','Helen went to work next','Helen on the public road',['Public road to Link Deas’s house','His store not far from his house'],['route_helenshort','linkhouse','linkstore']],
+[81,'Nathan','289','Nothing less than the bloodhounds','The county hounds',['Mr. Tate goes 10 miles out the road'],['sign_hounds']],
+[82,'Nathan','292','The street light on the','Shadows on the Radley house',['Corner street light','Radley house'],['lightpole','radley']],
+[83,'Nathan','292','‘You know Atticus wouldn’t let','Around the corner and across the yard',['Route to the schoolhouse'],['route_pageant','highschool']],
+[84,'Nathan','293','We turned the corner and','The root',['Root growing in the road'],['roots']],
+[85,'Nathan','293','We were in front of','Into the schoolyard',['In front of the Radley Place','Off the road into the schoolyard'],['route_pageant','schoolyard']],
+[86,'Nathan','293','The tree was a single','The ancient oak',['Single ancient oak near the Radley lot','High school auditorium lights in the distance'],['bigoak','highschool','route_pageant']],
+[87,'Nathan','300','I felt the sand go','The sand by the oak',['Cold sand underfoot on the way back means they are near the big oak'],['sand','bigoak','route_return']],
+[88,'Nathan','300','Think we’re almost to the','Almost to the road',['Almost to the big oak on the way back','A few yards past it is the road','From the road they can see the street light','Attack spot between the oak and the road'],['bigoak','route_return','attackspot','sidestreet','lightpole']],
+[89,'Nathan','302','By the time I reached','The man in the front yard',['Man carrying Jem across the Finch front yard'],['route_boo','finchyard']],
+[90,'Nathan','319–320','[I]f Miss Stephanie Crawford was','Walking Boo home',['Miss Stephanie’s upstairs window','Down the sidewalk'],['stephanie_window','route_escort','sidewalkW']],
+[91,'Nathan','320','I turned to go home.','The view from the Radley porch',['Street lights to town','Miss Maudie’s, Miss Stephanie’s, the Finch porch swing, Miss Rachel’s, Mrs. Dubose’s','Brown door; long shuttered window','Post office corner in sight'],['radley_porch','radley_window','viewline','streetlights','maudie','stephanie','porchswing','rachel','dubose','postoffice']],
+[92,'Nathan','320','We came to the street','Boo’s front gate',['Street light on the corner','Radley front gate','Steps up to the porch'],['lightpole','radley_gate','radley_steps']]
+];
+window.MAYCOMB_STORY = [
+ ['way there','Leave the Finch house for the pageant',['finch','finchyard','route_pageant'],[83]],
+ ['way there','Down the sidewalk to the corner street light',['lightpole','route_pageant'],[82]],
+ ['way there','Turn the corner — Scout trips on the oak root in the road',['roots','liveoaks2','sidestreet'],[84]],
+ ['way there','In front of the Radley Place, turn off the road into the schoolyard',['radley','schoolyardW','route_pageant'],[85]],
+ ['way there','Pass the big oak: single, ancient, near the Radley lot',['bigoak'],[86]],
+ ['way there','The high school auditorium, lights blazing',['highschool'],[83,86]],
+ ['way back','Leave the auditorium into the dark schoolyard',['highschool','schoolyardW','route_return'],[]],
+ ['way back','Cold sand underfoot: they are near the big oak',['sand','bigoak','route_return'],[87]],
+ ['way back','Almost to the tree; a few yards on is the road and the street light',['bigoak','sidestreet','lightpole','route_return'],[88]],
+ ['way back','The attack, between the oak and the road',['attackspot','bigoak'],[88]],
+ ['way back','A man carries Jem home across the Finch front yard',['route_boo','finchyard','finch'],[89]]
+].map(r=>({part:r[0],t:r[1],a:r[2],q:r[3]}));
+window.MAYCOMB_Q = Q.map(r=>({n:r[0],s:r[1],p:r[2],open:r[3],tag:r[4],det:r[5],a:r[6]}));
+})();
