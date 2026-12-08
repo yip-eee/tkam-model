@@ -154,7 +154,7 @@ textarea{width:100%;min-height:220px;font:14px/1.45 "Libre Franklin",sans-serif;
       <table class="stack" id="zones"><thead><tr><th>Zone</th><th>From W</th><th>From N</th></tr></thead><tbody></tbody></table>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:10px;flex-wrap:wrap"><h2 class="sh" style="margin:0">Every piece</h2><button class="btn" id="copyCsv">Copy as spreadsheet</button></div>
       <p class="note" id="copyMsg" style="margin-top:6px">Click a row to show it on the model.</p>
-      <table class="stack" id="parts"><thead><tr><th>Piece</th><th>W × D × H</th><th>Center (W, N)</th><th>Quotes</th></tr></thead><tbody></tbody></table>
+      <table class="stack" id="parts"><thead><tr><th>Piece and why it’s there</th><th>W × D × H</th><th>Center (W, N)</th></tr></thead><tbody></tbody></table>
     </div>
 
     <div class="pane" id="pT" role="tabpanel" aria-labelledby="tT" hidden>
@@ -182,8 +182,11 @@ const qFor = {}; Q.forEach(q => q.a.forEach(a => (qFor[a] = qFor[a] || []).push(
 const memberOf = {}; EL.filter(e => e.kind === 'group').forEach(g => g.members.forEach(m => (memberOf[m] = memberOf[m] || []).push(g.id)));
 const quotesForEl = id => { const s = new Set(qFor[id] || []); (memberOf[id] || []).forEach(g => (qFor[g] || []).forEach(n => s.add(n))); return [...s].sort((a, b) => a - b); };
 const short = n => n.split(/[:(]/)[0].trim();
-const srcTag = s => !s ? '' : s[0] === 'q' ? 'quote ' + s.slice(1) : s === 'book' ? 'from the book, not in your quotes' : 'layout guess';
-const lbText = e => e.kind === 'sign' ? e.text : e.label || short(e.name);
+const srcTag = s => !s ? '' : s[0] === 'q' ? 'quote ' + s.slice(1) : s === 'book' ? 'from the book, not in your quotes' : s === 'need' ? 'needed to hold an upstairs piece' : 'layout guess';
+const DIRV = { W: [-1, 0], E: [1, 0], N: [0, -1], S: [0, 1] }, ARROW = { W: '← ', E: '→ ', N: '↑ ', S: '↓ ' };
+const signY = e => e.h - 0.2 - (e.lvl || 0) * 0.32;
+const whyText = e => { const qs = quotesForEl(e.id); return [qs.length ? 'Quotes ' + qs.join(', ') + '.' : '', e.pos || ''].filter(Boolean).join(' ') || 'Fills out the scene (no direct evidence).'; };
+const lbText = e => e.kind === 'sign' ? (ARROW[e.dir] || '') + e.text : e.label || short(e.name);
 const f1 = v => (Math.round(v * 10) / 10).toString();
 const dims = e => e.kind === 'road' || e.kind === 'fence' || e.kind === 'path' ? lenOf(e.pts) + '" long' : `${f1(e.w)} × ${f1(e.d)} × ${f1(e.h)}`;
 const lenOf = pts => f1(pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0));
@@ -234,18 +237,18 @@ $('#sizes tbody').innerHTML = sizeRows.map(([name, ids]) => {
   const es = ids.flatMap(leaves).map(i => byId[i]).filter(e => e && e.w > 0 && e.kind !== 'flat');
   return `<tr><td>${esc(name)}</td><td class="n">${rng(es, 'w')} × ${rng(es, 'd')}</td><td class="n">${rng(es, 'h')}</td><td class="n">${es.length}</td></tr>`;
 }).join('') + `<tr><td>Main street / side street width</td><td class="n">1.5 / 1.4</td><td class="n">paint</td><td class="n">—</td></tr><tr><td>House lots, west side (Finch side)</td><td class="n">6 deep × 2.8 (Finch 3.2)</td><td class="n">—</td><td class="n">5</td></tr>`;
-const zones = [['Town square + ring of stores', '8.4–21.7', '0–9.6'], ['Street of small houses to the post office corner (8 each side)', '12.8–13.6 and 16.4–17.2', '9.7–16.7'], ['Finch side of the street (west)', '8–14', '16.8–30'], ['Maudie side of the street (east)', '16–22', '16.8–30.4'], ['Side street + Radley lot', '8–14.4', '30–35.4'], ["Deer's Pasture", '1.4–8', '16.8–30'], ['Schoolyard, oak, both schools', '1.4–16', '30–40'], ['Dump, Ewells, settlement, Link Deas', '23.6–30', '3–18.5'], ["Meridian highway + Barker's Eddy", '20.5–30', '4.3–27.5'], ['Harry Johnson, sawmill tracks, Quarters, First Purchase', '19–30', '34.6–40'], ['River (west edge) + signposts', '0–3.4', '0–40']];
+const zones = [['Town square + ring of stores', '8.4–21.7', '0–9.6'], ['Street of small houses to the post office corner (8 each side)', '12.8–13.6 and 16.4–17.2', '9.7–16.7'], ['Finch side of the street (west)', '8–14', '16.8–30'], ['Maudie side of the street (east)', '16–22', '16.8–30.4'], ['Side street + Radley lot', '8–14.4', '30–35.4'], ["Deer's Pasture", '1.4–8', '16.8–30'], ['Schoolyard, oak, both schools', '1.4–16', '30–40'], ['Dump, Ewells, settlement, Link Deas, woods', '1.4–11.4', '7.4–16.6'], ["Meridian highway (west, over the river) + Barker's Eddy", '0–10', '3.6–9.5'], ['Harry Johnson, sawmill tracks, Quarters, First Purchase', '19–30', '34.6–40'], ['River (west edge) + west finger-posts', '0–3.4', '0–10.5'], ['South finger-post (Mobile, county hounds)', '18.3', '38–39']];
 $('#insides tbody').innerHTML = EL.filter(e => e.inside).map(e => `<tr class="click" data-id="${e.id}"><td>${esc(short(e.name))}<br><small style="color:var(--mute)">${f1(e.w)} × ${f1(e.d)} × ${f1(e.h)} in</small></td><td>${e.inside.filter(it => it.n).map(it => `${esc(it.n)} <small style="color:var(--mute)">(${srcTag(it.src)})</small>`).join('; ')}</td></tr>`).join('');
 $('#insides').addEventListener('click', ev => { const r = ev.target.closest('tr.click'); if (!r) return; setOpen(r.dataset.id, true); selectEl(r.dataset.id, true); if (narrow()) $('#stage').scrollIntoView({ block: 'start' }); });
 $('#zones tbody').innerHTML = zones.map(z => `<tr><td>${esc(z[0])}</td><td class="n">${z[1]}</td><td class="n">${z[2]}</td></tr>`).join('');
 const sections = [['Buildings', ['house', 'store', 'tower', 'jail', 'porch', 'steps']], ['Trees & plants', ['tree', 'bush', 'hedge']], ['Streets, fences & rails', ['road', 'fence', 'fencebox', 'gate', 'border']], ['Areas to paint', ['flat']], ['Props, poles & signs', ['prop', 'car', 'pole', 'sign', 'moon', 'box']], ['Spots to label (pins)', ['marker', 'label']], ['Routes to draw (dashed)', ['path']]];
 $('#parts tbody').innerHTML = sections.map(([title, kinds]) => {
   const rows = EL.filter(e => kinds.includes(e.kind));
-  return `<tr><td colspan="4" class="bh">${title} (${rows.length})</td></tr>` + rows.map(e => `<tr class="click" data-id="${e.id}"><td>${esc(e.name)}</td><td class="n">${dims(e)}</td><td class="n">${where(e)}</td><td>${quotesForEl(e.id).join(', ')}</td></tr>`).join('');
+  return `<tr><td colspan="3" class="bh">${title} (${rows.length})</td></tr>` + rows.map(e => `<tr class="click" data-id="${e.id}"><td>${esc(e.name)}<br><small style="color:var(--mute)">${esc(whyText(e))}</small></td><td class="n">${dims(e)}</td><td class="n">${where(e)}</td></tr>`).join('');
 }).join('');
 $('#parts').addEventListener('click', ev => { const r = ev.target.closest('tr.click'); if (!r) return; selectEl(r.dataset.id, true); if (narrow()) $('#stage').scrollIntoView({ block: 'start' }); });
 $('#copyCsv').addEventListener('click', async () => {
-  const csv = ['Piece,Kind,W,D,H,Center from W,Center from N,Quotes', ...EL.filter(e => e.kind !== 'group').map(e => [e.name, e.kind, e.w ?? '', e.d ?? '', e.h ?? '', e.x ?? (e.pts ? e.pts[0][0] : ''), e.z ?? (e.pts ? e.pts[0][1] : ''), quotesForEl(e.id).join(' ')].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))].join('\n');
+  const csv = ['Piece,Kind,W,D,H,Center from W,Center from N,Quotes,Why it is here', ...EL.filter(e => e.kind !== 'group').map(e => [e.name, e.kind, e.w ?? '', e.d ?? '', e.h ?? '', e.x ?? (e.pts ? e.pts[0][0] : ''), e.z ?? (e.pts ? e.pts[0][1] : ''), quotesForEl(e.id).join(' '), e.pos || ''].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))].join('\n');
   try { await navigator.clipboard.writeText(csv); $('#copyMsg').textContent = 'Copied. Paste it into Sheets or Excel.'; } catch (_) { $('#copyMsg').textContent = 'Copying was blocked here. Select the table and copy it by hand.'; }
 });
 
@@ -374,8 +377,12 @@ function buildEl(e) {
     case 'marker': { const o = add(mesh(new T.OctahedronGeometry(e.key ? 0.28 : 0.13), mat(e.col, { emissive: e.col, emissiveIntensity: 0.5 }), cx, e.y + (e.key ? 0.28 : 0.13), cz)); o.userData.spin = true;
       if (e.key) { const x = mat('#ff3b30', { emissive: '#ff3b30', emissiveIntensity: 0.5 }); [1, -1].forEach(k => { const bar = add(mesh(new T.BoxGeometry(0.9, 0.04, 0.14), x, cx, 0.16, cz)); bar.rotation.y = k * Math.PI / 4; }); }
       break; }
-    case 'sign': add(mesh(new T.CylinderGeometry(0.04, 0.04, e.h, 8), mat('#6b5440'), cx, e.h / 2, cz, true));
-      add(mesh(new T.BoxGeometry(1.0, 0.35, 0.06), mat(e.col), cx, e.h - 0.1, cz, true)); break;
+    case 'sign': { const [ux, uz] = DIRV[e.dir] || [1, 0], y = signY(e), L = e.w, a = Math.atan2(uz, ux);
+      add(mesh(new T.CylinderGeometry(0.045, 0.05, e.h, 8), mat('#6b5440'), cx, e.h / 2, cz, true));
+      const fb = add(mesh(new T.BoxGeometry(L - 0.18, 0.24, 0.05), mat(e.col), cx + ux * (L - 0.18) / 2, y, cz + uz * (L - 0.18) / 2, true)); fb.rotation.y = -a;
+      const tip = new T.Group(); tip.position.set(cx + ux * (L - 0.18), y, cz + uz * (L - 0.18)); tip.rotation.y = -a;
+      const cone = mesh(new T.ConeGeometry(0.17, 0.26, 4), mat(e.col), 0.12, 0, 0, true); cone.rotation.z = -Math.PI / 2; cone.scale.z = 0.3; tip.add(cone); add(tip);
+      break; }
     case 'moon': add(mesh(new T.SphereGeometry(e.w / 2, 24, 16), mat(e.col, { emissive: '#fff6cc', emissiveIntensity: 0.8 }), cx, base, cz)); break;
     case 'label': break;
     case 'path': { const col = new T.Color(e.col), m = mat(col, { emissive: col, emissiveIntensity: 0.7 });
@@ -425,7 +432,7 @@ function init3d() {
   $('#bGrid').addEventListener('click', ev => { grid.visible = grid5.visible = !grid.visible; ev.currentTarget.setAttribute('aria-pressed', grid.visible); });
   // labels
   const named = e => e.key || (['house', 'store', 'jail', 'tower', 'label', 'sign'].includes(e.kind) && !/^(Store|Neighbor|House on|Cabin)/.test(e.name) && e.id !== 'steeple');
-  EL.forEach(e => { if (e.kind !== 'group' && named(e)) { const d = document.createElement('div'); d.className = 'lb' + (e.kind === 'sign' ? ' sign' : e.key ? ' key' : ''); d.textContent = lbText(e); $('#labels').appendChild(d); labelItems.push({ id: e.id, d, pos: e.lp ? (([x, z]) => new T.Vector3(x, 0.45, z))(P(...e.lp)) : anchorPos(e.id), pr: e.key ? (['bigoak', 'attackspot'].includes(e.id) ? 3 : e.kind === 'path' ? 2.2 : 2.5) : e.kind === 'sign' ? 2 : 1 }); } });
+  EL.forEach(e => { if (e.kind !== 'group' && named(e)) { const d = document.createElement('div'); d.className = 'lb' + (e.kind === 'sign' ? ' sign' : e.key ? ' key' : ''); d.textContent = lbText(e); $('#labels').appendChild(d); labelItems.push({ id: e.id, d, pos: e.kind === 'sign' ? (([x, z]) => new T.Vector3(x + (DIRV[e.dir] || [1, 0])[0] * 0.55, signY(e) + 0.15, z + (DIRV[e.dir] || [1, 0])[1] * 0.55))(P(e.x, e.z)) : e.lp ? (([x, z]) => new T.Vector3(x, 0.45, z))(P(...e.lp)) : anchorPos(e.id), pr: e.key ? (['bigoak', 'attackspot'].includes(e.id) ? 3 : e.kind === 'path' ? 2.2 : 2.5) : e.kind === 'sign' ? 2 : 1 }); } });
   applyTheme(); new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
   const ro = new ResizeObserver(resize); ro.observe(stage); resize(); view('home', true);
   // picking
@@ -544,7 +551,7 @@ function selectEl(id, fly, item) {
   document.querySelectorAll('.qb').forEach(b => b.setAttribute('aria-current', false));
   const qs = quotesForEl(id);
   card.innerHTML = `<div class="cardnav"><span class="meta">${esc(e.kind === 'path' ? 'Route' : e.kind === 'label' ? 'Ground label' : 'Piece')} · ${e.kind === 'label' ? '' : dims(e) + (e.pts ? '' : ' in') + ' · '}at ${where(e)} (from W, from N)</span><div><button data-nav="0" aria-label="Close">✕</button></div></div>
-    <h3>${esc(e.name)}</h3>${e.kind === 'sign' ? `<p class="open">Sign text: ${esc(e.text)}</p>` : ''}${e.inside ? insideHtml(e, item) : ''}
+    <h3>${esc(e.name)}</h3>${e.kind === 'sign' ? `<p class="open">Sign: ${esc(lbText(e))}</p>` : ''}${e.pos ? `<p class="full" style="font-size:14px"><b>Why it\u2019s here:</b> ${esc(e.pos)}</p>` : ''}${e.inside ? insideHtml(e, item) : ''}
     <div class="meta">${qs.length ? 'Quotes that point here:' : 'No quote points straight at this piece; it fills out the scene.'}</div>
     <div class="qnums">${qs.map(n => `<button data-q="${n}"><b>${n}</b> · ${esc(Q[n - 1].tag)}</button>`).join('')}</div>`;
   card.classList.add('on'); card.dataset.mode = 'e'; card.scrollTop = 0;
