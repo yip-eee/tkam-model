@@ -22,6 +22,9 @@ Open `index.html` in a browser, or turn on GitHub Pages for this repo (Settings 
 
 - North is at the top. The Finch side of the street is the west side, because the moon rises in the east behind Miss Maudie's pecan trees (p. 56).
 - Places off the board are finger-posts pointing toward them: Meridian, Maycomb Junction, Abbottsville and Finch's Landing point west where the Meridian highway crosses the river (q1, q23, q56); Mobile and the county hounds point south (q42, q81); Clark's Ferry stands by the river (q39).
-- The Meridian highway, Barker's Eddy, the dump, the Ewells, the settlement and Link Deas are on the west side because Meridian lies across the river (q23, q56, q70, q75, q76).
+- The Meridian highway and Barker's Eddy are on the west side because Meridian lies across the river (q23, q56, q75).
+- The dump, the Ewells, Link Deas and the settlement are off a second highway running south toward Mobile, since the quotes only say "the highway" for them (q70, q76). The settlement sits beside the Quarters (an interpretation), and Tom's daily walk past the Ewells to Link Deas's field is from the book (ch. 19).
+- The back street runs behind the Finch side, past Deer's Pasture, from the schoolyard to the Meridian highway, so Cecil can get home round by town without passing the Radley Place or Mrs. Dubose (q21, q22).
+- A title and legend panel fills the free top-right corner.
 - Every piece has a "why it's here" note (quotes, the book, or a stated layout choice) in its card and in the build sheet.
 - Calpurnia's house is assumed to be in the Quarters; long distances are squeezed to fit the board.

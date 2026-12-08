@@ -474,6 +474,59 @@ Object.entries(WHY).forEach(([id,t]) => { const x = EL.find(y=>y.id===id); if (x
 e('jailchair','Atticus’s chair + light by the jail door (from the book)','prop',9.8,2.25,0.18,0.18,0.28,'#6b4a33');
 Object.entries(WHY).forEach(([id,t]) => { const x = EL.find(y=>y.id===id); if (x && t) x.pos = t; });
 
+// ---------- east side: highway south to Mobile, the dump road, Ewells, settlement, Link Deas ----------
+road('mobilehwy','Highway south toward Mobile (the dump road turns off it)',[[20.5,4.9],[24,4.9],[24,32.4],[20.6,34.7]],1.2,'#9b4a2c');
+EL.find(x=>x.id==='roads').members.push('mobilehwy');
+S('dumproad',{pts:[[24.6,24.3],[29.4,24.3]]}); S('lane',{pts:[[29.4,24.3],[29.4,32.9]]});
+S('linkhouse',{x:25.5,z:23.4,w:1.2,d:0.9}); S('linkstore',{x:22.85,z:22.6,w:1.0,d:1.2});
+S('dump',{x:27.15,z:23.05,w:1.5,d:1.7}); S('spring',{x:26.65,z:22.45});
+S('ewellyardflat',{x:29.0,z:23.0,w:1.6,d:2.0}); S('ewellcabin',{x:29.0,z:22.9});
+S('ewellfence',{pts:[[28.2,22.0],[29.8,22.0],[29.8,24.0],[28.2,24.0],[28.2,22.0]]});
+S('crazygate',{x:28.7,z:24.0}); S('modelt',{x:28.45,z:23.65}); S('dentistchair',{x:29.6,z:23.7}); S('icebox',{x:29.6,z:22.25}); S('junk',{x:28.55,z:22.3});
+S('geraniums',{x:29.0,z:22.12,w:1.2,d:0.15});
+S('woods',{x:28.2,z:20.8,w:3.6,d:2.0});
+S('settlementflat',{x:28.4,z:34.4,w:3.2,d:3.2,name:'Negro settlement beside the Quarters (Tom & Helen Robinson)'});
+S('scabin0',{x:27.6,z:33.6}); S('scabin1',{x:29.1,z:34.4}); S('scabin2',{x:27.6,z:35.4});
+S('harryj',{x:22.6,z:35.7});
+e('cottonfield','Link Deas’s cotton field (where Tom Robinson works)','flat',27.45,12.7,5.1,13.4,0.06,'#c9c08a',{cotton:true});
+e('legend','Title and legend panel','plaque',26.0,2.15,7.2,3.5,0.15,'#efe6cf');
+S('route_tomfamily',{pts:[[24.0,16.0],[24.0,24.3],[29.4,24.3],[29.4,32.9],[28.6,33.5]]});
+S('route_helenshort',{pts:[[28.2,33.6],[29.4,32.9],[29.4,24.6],[26.1,24.6],[25.5,23.95]]});
+S('route_helenlong',{pts:[[26.9,34.4],[23.5,33.0],[24.0,32.4],[24.0,25.0],[24.9,24.6],[25.1,24.0]]});
+path('route_tom','Tom Robinson’s daily walk to Link Deas’s field, past the Ewells’ (book, ch. 19)',[[28.4,33.6],[29.4,32.9],[29.4,24.6],[24.3,24.6],[24.3,18.0],[25.6,17.5]],'#5ad1ff');
+
+// ---------- west side: the back street, a bigger Deer's Pasture ----------
+S('backst',{name:'The back street (Cecil Jacobs’ way home, behind the Finch side)',pts:[[2.4,9.45],[2.4,31.2]]});
+S('deerspasture',{x:5.5,z:20.0,w:5.0,d:20.0});
+S('schoolfence',{pts:[[3.0,30],[8,30]]});
+['sign_meridian','sign_junction','sign_abbottsville','sign_landing'].forEach(id=>S(id,{x:1.6,z:10.0}));
+e('lotsNW','Yards behind the houses toward the post office (west side)','flat',11,13.2,6,7.2,0.03,'#93a868');
+e('lotsNE','Yards behind the houses toward the post office (east side)','flat',19.1,13.2,6.3,7.2,0.03,'#93a868');
+S('route_cecil',{pts:[[9.0,37.0],[7.0,35.6],[2.4,31.2],[2.4,9.3],[8.3,9.0],[9.6,8.95],[10.4,7.95],[15,7.9],[14.6,9.0],[14.1,10.15],[13.65,10.15]]});
+
+const WHY2 = {
+ backst:'Cecil gets home from school "by the back street an’ all the way around by town" (q22) to avoid the Radley Place and Mrs. Dubose (q21). So it runs behind the Finch side, past Deer’s Pasture, from the schoolyard up to the Meridian highway into town, then round by the square to the post office corner and his house.',
+ route_cecil:'School → back street → into town → round by the square → post office corner → home, never passing the Radley Place or Mrs. Dubose’s (q21, q22).',
+ deerspasture:'Directly behind the Finch house, between it and the schoolyard (q32, q33). How far north it runs is a layout choice.',
+ mobilehwy:'The quotes put the dump road off "the highway" (q70, q76) without naming it; only Barker’s Eddy is off the Meridian highway (q75). This is the road south toward Mobile: Harry Johnson drives the Mobile bus and lives on the southern edge of town (q42).',
+ dump:'Down a dirt road off the highway (q70, q76).',
+ dumproad:'From the highway past the dump and the Ewells’ (q70, q76).',
+ ewellcabin:'Behind the town dump (q53, q70), at the end of the dirt road (q76).',
+ lane:'On past the Ewells’ about 500 yards to the cabins (q70).',
+ settlement:'About 500 yards past the Ewells’ down the lane (q40, q70). Placed beside the Quarters: the book never says they are the same place, but Tom’s family belongs to First Purchase (the church takes up a collection for Helen, ch. 12). An interpretation.',
+ linkhouse:'On the dirt road toward the highway, so Helen’s public road from the settlement passes the Ewells’ (q78–q80).',
+ linkstore:'Not far from his house (q80), where the dirt road meets the highway.',
+ woods:'Beside the Ewell place; Bob Ewell comes in from the woods to the fence (q71).',
+ spring:'At one end of the dump (q72).',
+ cottonfield:'From the book (ch. 19): Tom works for Link Deas and passes the Ewell place going to and from the field.',
+ route_tom:'From the book (ch. 19): Tom passes the Ewell place every day on his way to and from Link Deas’s field.',
+ harryj:'Southern edge of town (q42), by the highway south.',
+ legend:'Your request: a title, compass, route key, scale note and your group’s names in the free corner.',
+ lotsNW:'Yards behind the houses on the way to the post office corner (q60).', lotsNE:'Yards behind the small houses you asked for on the east side.',
+ sign_meridian:'Points west where the Meridian highway crosses the river (q23, q56, q63).'
+};
+Object.entries(WHY2).forEach(([id,t]) => S(id,{pos:t}));
+
 window.MAYCOMB_EL = EL;
 
 // ---------- the 92 quotes ----------
