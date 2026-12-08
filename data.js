@@ -277,6 +277,121 @@ Object.assign(EL[EL.length-1],{key:true,label:'Man carries Jem home',lp:[14.1,27
 path('route_escort','Scout walks Boo home: down the sidewalk → corner → gate → porch',[[13.4,24.3],[14.1,24.9],[14.1,29.8],[12.4,30.9],[12.35,31.5],[11.3,31.8]],'#5ad1ff');
 path('viewline','View from the Radley porch up the street to town',[[12.3,32.0],[14.6,29.5],[15,10],[13.5,9.6]],'#ffd400');
 
+// ---------- insides of the important buildings (lift-off roofs) ----------
+// item: [name ('' = no label), kind, dx (east +), dz (south +), w, d, h, color, y, source, extra]
+// source: 'qN' = from quote N, 'book' = from the novel but not in our quotes, 'guess' = layout guess
+const S = (id,o) => Object.assign(EL.find(x=>x.id===id), o);
+const IN = (id, items, o) => S(id, Object.assign({inside: items.map(r=>({n:r[0],k:r[1],dx:r[2],dz:r[3],w:r[4],d:r[5],h:r[6],col:r[7],y:r[8]||0,src:r[9]||'',ex:r[10]||{}}))}, o||{}));
+IN('courthouse',[
+ ['','wall',-0.6,0,0.05,2.3,1.6,'#d8d1c1'],
+ ['Atticus’s first office','rug',-1.18,0,1.1,2.2,0.01,'#b9a888',0,'q1'],
+ ['Hat rack','pole',-1.6,-0.9,0.06,0.06,0.55,'#5a4330',0,'q1'],
+ ['Spittoon','cyl',-1.6,0.85,0.14,0.14,0.1,'#b08a3c',0,'q1'],
+ ['Checkerboard (on a little table)','table',-1.05,0.25,0.32,0.32,0.28,'#6b4a33',0,'q1',{top:'#2a2a2a'}],
+ ['','box',-1.69,-0.25,0.08,0.5,0.32,'#6b5440'],
+ ['Unsullied Code of Alabama','box',-1.6,-0.25,0.12,0.18,0.06,'#8a1f1f',0.32,'q1'],
+ ['Courtroom','rug',0.6,0,2.3,2.2,0.01,'#a99878',0,'book'],
+ ['Judge’s bench','box',1.55,0.2,0.3,0.9,0.45,'#6b4a33',0,'book'],
+ ['Witness chair','chair',1.25,-0.35,0.16,0.16,0.26,'#6b4a33',0,'book'],
+ ['Jury box: on the left, under the long windows','box',0.85,-0.95,1.0,0.28,0.22,'#7a5a3e',0,'q69'],
+ ['Long windows','pane',0.85,-1.17,1.1,0.03,0.7,'#cfe7ff',0.6,'q69'],
+ ['Counsel tables','box',0.62,0.2,0.5,0.22,0.22,'#7a5a3e',0,'book'],
+ ['','box',0.62,0.62,0.5,0.22,0.22,'#7a5a3e'],
+ ['Spectator benches','rows',-0.05,0,0.12,1.9,0.15,'#8a6a48',0,'book',{n:2,sx:0.22}],
+ ['Colored balcony (Jem, Scout & Dill watch the trial)','floor',-0.4,0,0.36,2.2,0.04,'#8a6a48',1.0,'book']
+],{inNote:'In the book the courtroom is upstairs; it is shown on one floor here so you can see it.'});
+IN('firstpurchase',[
+ ['Pine benches for pews','rows',-0.38,-0.62,0.5,0.1,0.12,'#d8b67a',0,'q52',{n:5,sz:0.28}],
+ ['','rows',0.38,-0.62,0.5,0.1,0.12,'#d8b67a',0,'',{n:5,sz:0.28}],
+ ['Rough oak pulpit','box',0,0.8,0.3,0.2,0.35,'#7a5534',0,'q52'],
+ ['“God Is Love” banner (faded pink silk)','pane',0,1.03,0.8,0.02,0.28,'#e8a6b8',0.75,'q52'],
+ ['Print of Hunt’s The Light of the World','pane',0.74,0.45,0.02,0.25,0.3,'#c9a35a',0.7,'q52'],
+ ['Kerosene lamps on brass brackets','lamp',-0.7,-0.6,0.08,0.08,0.08,'#ffd36b',0.9,'q52'],
+ ['','lamp',-0.7,0.3,0.08,0.08,0.08,'#ffd36b',0.9],['','lamp',0.7,-0.6,0.08,0.08,0.08,'#ffd36b',0.9],['','lamp',0.7,-0.05,0.08,0.08,0.08,'#ffd36b',0.9]
+],{inNote:'Unceiled and unpainted inside (quote 52). The door is at the steeple (north) end.'});
+IN('finch',[
+ ['','wall',0,0,0.05,2.1,1.8,'#ece6d8'],['','wall',-0.62,0,1.25,0.05,1.8,'#ece6d8'],['','wall',-0.62,-0.52,0.05,1.05,1.8,'#ece6d8'],
+ ['Living room (front, by the porch)','rug',0.62,0,1.1,2.0,0.01,'#9c5c48',0,'guess'],
+ ['Atticus’s chair + reading lamp (he reads the paper after supper)','chair',0.85,-0.6,0.3,0.3,0.3,'#5b3b2a',0,'book'],
+ ['','lamp',1.1,-0.85,0.1,0.1,0.1,'#ffd36b',0.45],
+ ['Jem’s room','bed',-0.95,-0.6,0.3,0.6,0.15,'#d9d4c4',0,'book'],
+ ['Scout’s room: Dill hides under her bed (ch. 14)','bed',-0.3,-0.6,0.3,0.6,0.15,'#e7d9c9',0,'book'],
+ ['Kitchen (Calpurnia’s)','box',-0.95,0.78,0.4,0.25,0.3,'#3a3a3a',0,'book'],
+ ['','table',-0.45,0.45,0.4,0.3,0.25,'#8b6a48']
+]);
+IN('radley',[
+ ['','wall',-0.28,-0.38,0.05,0.95,1.2,'#5d5a54'],['','wall',0.28,-0.38,0.05,0.95,1.2,'#5d5a54'],['','wall',0,0.1,2.9,0.05,1.2,'#5d5a54'],
+ ['Front hall behind the brown door','rug',0,-0.4,0.5,0.85,0.01,'#4a3a30',0,'q91'],
+ ['Front room behind the long shuttered window','rug',0.85,-0.4,1.1,0.8,0.01,'#5a4a3c',0,'q91'],
+ ['Living room: Boo cutting Tribune items for his scrapbook (ch. 1)','chair',-0.85,-0.4,0.28,0.28,0.28,'#4a3a2c',0,'book'],
+ ['','table',-0.5,-0.4,0.25,0.2,0.2,'#5a4330',0,'',{top:'#d9d4c4'}],
+ ['Kitchen at the back, by the back porch','box',0,0.55,0.5,0.25,0.3,'#3a3a3a',0,'guess']
+],{inNote:'Nobody in the book describes the inside of the Radley house except Boo’s scrapbook scene, so most of this layout is a guess.'});
+IN('jail',[
+ ['Jailer’s front room','rug',0.2,0,0.6,1.2,0.01,'#6e5a48',0,'guess'],
+ ['Stairs up to the cells','box',-0.35,0.42,0.3,0.45,0.45,'#7a6047',0,'guess'],
+ ['Second floor','floor',-0.2,-0.1,0.8,1.1,0.04,'#7a6a5a',1.0,'guess'],
+ ['Tom Robinson’s cell','bars',-0.2,-0.2,0.6,0.6,0.6,'#222',1.04,'book'],
+ ['Cot','bed',-0.3,-0.25,0.2,0.4,0.08,'#bbbbbb',1.04,'book'],
+ ['2nd-floor window the extension cord runs out of','pane',0,0.69,0.25,0.02,0.3,'#ffe27a',1.3,'q62']
+]);
+IN('tribune',[
+ ['Printing press','box',-0.15,0.1,0.4,0.3,0.35,'#2b2b2b',0,'book'],
+ ['Type cases','box',-0.47,-0.2,0.1,0.4,0.4,'#7a5a3e',0,'guess'],
+ ['Upstairs: Mr. Underwood lives above the office','floor',0.15,0,0.75,0.9,0.04,'#7a6a5a',0.95,'q61'],
+ ['Mr. Underwood’s bed','bed',0.25,0.18,0.2,0.4,0.08,'#dddddd',0.99,'q61'],
+ ['Window over the street to the jail (his shotgun)','pane',0.58,-0.1,0.02,0.25,0.3,'#cfe7ff',1.15,'q65'],
+ ['','box',0.42,-0.1,0.28,0.03,0.03,'#333',1.1]
+]);
+IN('maudie',[
+ ['Upstairs floor (front half)','floor',-0.45,0,1.1,1.7,0.04,'#c8bca6',1.1,'guess'],
+ ['Miss Caroline’s upstairs front room','bed',-0.7,0.35,0.3,0.55,0.12,'#e6e0d2',1.14,'q17'],
+ ['Parlor: her heavy oak rocking chair','chair',0.35,-0.45,0.28,0.28,0.32,'#7a5534',0,'q36'],
+ ['Kitchen: where she bakes her cakes','table',0.5,0.4,0.45,0.35,0.25,'#8b6a48',0,'book'],
+ ['','cyl',0.5,0.4,0.16,0.16,0.1,'#f2e3c8',0.27],
+ ['Stairs','box',0.85,-0.05,0.25,0.4,0.5,'#8b6a48',0,'guess']
+]);
+IN('dubose',[
+ ['','wall',0,-0.3,2.1,0.05,1.5,'#ddd2c0'],['','wall',0,0.3,2.1,0.05,1.5,'#ddd2c0'],
+ ['Dog-trot hall: open hall straight through, front to back','rug',0,0,2.1,0.55,0.01,'#a08a6a',0,'q45'],
+ ['Her bedroom: Jem reads Ivanhoe to her here','bed',-0.45,-0.65,0.35,0.5,0.15,'#e6e0d2',0,'book'],
+ ['Jem’s reading chair','chair',0.05,-0.65,0.2,0.2,0.22,'#6b4a33',0,'book'],
+ ['Kitchen (Jessie, who looks after her)','box',0.5,0.65,0.4,0.25,0.3,'#3a3a3a',0,'book']
+]);
+IN('rachel',[
+ ['','wall',0,0.2,2.1,0.05,1.5,'#e6decd'],
+ ['Dill’s room by the side window','bed',0,0.55,0.5,0.25,0.12,'#e6e0d2',0,'q58'],
+ ['Parlor','rug',0.4,-0.3,1.0,0.9,0.01,'#9c7a6a',0,'guess']
+]);
+IN('highschool',[
+ ['Stage: the pageant “Maycomb County: Ad Astra Per Aspera”','box',-1.6,-0.3,0.9,2.2,0.25,'#6b4a33',0,'book'],
+ ['Scout’s ham costume','cyl',-1.5,-0.1,0.22,0.22,0.3,'#d98b7a',0.25,'book'],
+ ['','wall',-1.6,0.87,0.9,0.05,2.1,'#c9b8a0'],
+ ['Backstage: Scout falls asleep and misses her cue','rug',-1.6,1.2,0.9,0.6,0.01,'#8a7a62',0,'book'],
+ ['Auditorium seats','rows',-0.6,0,0.12,2.4,0.15,'#7a5a3e',0,'book',{n:8,sx:0.35}]
+]);
+IN('grammarschool',[
+ ['','wall',0,0,0.05,2.3,1.8,'#d8c8b0'],
+ ['Miss Caroline’s first-grade classroom','rug',-1.05,0,2.0,2.2,0.01,'#a09078',0,'book'],
+ ['Teacher’s desk','box',-1.8,0,0.25,0.5,0.25,'#6b4a33',0,'book'],
+ ['Pupils’ desks','rows',-1.3,-0.7,0.18,0.18,0.18,'#8b6a48',0,'book',{n:4,sx:0.32,m:4,mz:0.45}],
+ ['Other classrooms','rug',1.05,0,2.0,2.2,0.01,'#9a8a72',0,'guess']
+]);
+IN('ewellcabin',[
+ ['One room; the windows are just holes in the walls','rug',0,0,0.85,0.75,0.01,'#6e5e48',0,'q70'],
+ ['Bed','bed',-0.2,-0.12,0.25,0.45,0.08,'#9a8a72',0,'guess'],
+ ['','table',0.22,0.15,0.25,0.2,0.18,'#6b5440']
+]);
+IN('bank',[
+ ['Atticus’s later office (desk)','box',0,0.25,0.4,0.25,0.22,'#6b4a33',0,'q60'],
+ ['Law books','box',-0.45,0.25,0.08,0.5,0.4,'#7a1f1f',0,'guess'],
+ ['Bank counter','box',0.15,-0.4,0.6,0.15,0.3,'#8b6a48',0,'guess']
+]);
+S('office1',{in:'courthouse',x:13.85,z:4.8,y:0.5}); S('courtroom',{in:'courthouse',x:15.85,z:3.85,y:0.35});
+S('church_int',{in:'firstpurchase',y:0.95}); S('maudie_room',{in:'maudie',x:17.9,z:27.0,y:1.3});
+S('chtower',{lidOf:'courthouse'}); S('steeple',{lidOf:'firstpurchase'});
+e('jailchair','Atticus’s chair + light by the jail door (from the book)','prop',9.8,2.25,0.18,0.18,0.28,'#6b4a33');
+
 window.MAYCOMB_EL = EL;
 
 // ---------- the 92 quotes ----------

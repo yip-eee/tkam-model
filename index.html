@@ -52,6 +52,7 @@ button{font:inherit;color:inherit}
 .lb{position:absolute;left:0;top:0;transform:translate(-50%,-100%);background:color-mix(in srgb,var(--bg) 88%,transparent);color:var(--ink);font-size:11px;line-height:1.2;padding:2px 6px;border-radius:4px;white-space:nowrap;border:1px solid var(--line)}
 .lb.sign{background:#e9dfc7;color:#2b2318;border-color:#b9a985;font-weight:600}
 .lb.key{background:#3b2350;color:#fff;border-color:#3b2350;font-weight:600;font-size:12px}
+.lb.in{background:#fff;color:#1d201e;border-color:#a8432a;font-size:11px;white-space:normal;max-width:170px;text-align:center}
 .lb.sel{background:var(--hi);color:#1d1a00;border-color:#b39400;font-size:12px;font-weight:600;z-index:2}
 .card{position:absolute;left:12px;right:12px;bottom:12px;max-height:40%;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;z-index:4;box-shadow:0 6px 24px #0003;display:none}
 .card.on{display:block}
@@ -72,6 +73,8 @@ button{font:inherit;color:inherit}
 .story button b{font-family:Rokkitt,serif;font-size:18px;color:#3b2350;line-height:1.1}
 .story button[aria-current=true]{background:color-mix(in srgb,var(--hi) 40%,var(--bg));border-color:#b39400}
 .story small{display:block;color:var(--mute);font-size:12px}
+.inl{margin:4px 0 10px;padding-left:20px}.inl small{color:var(--mute)}
+.roofbtn{border:1px solid var(--clay);background:var(--clay);color:#fff;border-radius:8px;padding:8px 14px;min-height:42px;cursor:pointer;font-weight:600;margin:4px 0 10px}
 .qnums{display:flex;flex-wrap:wrap;gap:6px}
 .qnums button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 10px;min-height:40px;cursor:pointer;font-size:13px;text-align:left}
 @media(max-width:900px){.app{grid-template-columns:1fr;height:auto}.stage{height:64vh;min-height:420px}.card{max-height:55%}}
@@ -83,6 +86,7 @@ button{font:inherit;color:inherit}
       <button id="bHome">Whole board</button>
       <button id="bTop">Top-down</button>
       <button id="bNight">Pageant night</button>
+      <button id="bRoofs" aria-pressed="false">Roofs off</button>
       <button id="bNames" aria-pressed="true">Names</button>
       <button id="bGrid" aria-pressed="false">1-inch grid</button>
       <button id="bRoutes" aria-pressed="false">All routes</button>
@@ -143,6 +147,9 @@ textarea{width:100%;min-height:220px;font:14px/1.45 "Libre Franklin",sans-serif;
       <h2 class="sh">How big to make everything</h2>
       <p class="note">All sizes in inches: width (west–east) × depth (north–south) × wall height, roof extra. Positions are measured from the board's west (left) edge and north (top) edge, so you can mark them on the 30 × 40 board with a ruler. Turn on the 1-inch grid and Top-down to trace.</p>
       <table class="stack" id="sizes"><thead><tr><th>What</th><th>Footprint</th><th>Height</th><th>Count</th></tr></thead><tbody></tbody></table>
+      <h2 class="sh" style="margin-top:20px">Inside the buildings</h2>
+      <p class="note">Make these roofs lift off (rest them on the walls or use a paper hinge) and put these pieces inside. Click a row to open it on the model.</p>
+      <table class="stack" id="insides"><thead><tr><th>Building</th><th>What goes inside</th></tr></thead><tbody></tbody></table>
       <h2 class="sh" style="margin-top:20px">Board zones</h2>
       <table class="stack" id="zones"><thead><tr><th>Zone</th><th>From W</th><th>From N</th></tr></thead><tbody></tbody></table>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:10px;flex-wrap:wrap"><h2 class="sh" style="margin:0">Every piece</h2><button class="btn" id="copyCsv">Copy as spreadsheet</button></div>
@@ -175,6 +182,7 @@ const qFor = {}; Q.forEach(q => q.a.forEach(a => (qFor[a] = qFor[a] || []).push(
 const memberOf = {}; EL.filter(e => e.kind === 'group').forEach(g => g.members.forEach(m => (memberOf[m] = memberOf[m] || []).push(g.id)));
 const quotesForEl = id => { const s = new Set(qFor[id] || []); (memberOf[id] || []).forEach(g => (qFor[g] || []).forEach(n => s.add(n))); return [...s].sort((a, b) => a - b); };
 const short = n => n.split(/[:(]/)[0].trim();
+const srcTag = s => !s ? '' : s[0] === 'q' ? 'quote ' + s.slice(1) : s === 'book' ? 'from the book, not in your quotes' : 'layout guess';
 const lbText = e => e.kind === 'sign' ? e.text : e.label || short(e.name);
 const f1 = v => (Math.round(v * 10) / 10).toString();
 const dims = e => e.kind === 'road' || e.kind === 'fence' || e.kind === 'path' ? lenOf(e.pts) + '" long' : `${f1(e.w)} × ${f1(e.d)} × ${f1(e.h)}`;
@@ -227,6 +235,8 @@ $('#sizes tbody').innerHTML = sizeRows.map(([name, ids]) => {
   return `<tr><td>${esc(name)}</td><td class="n">${rng(es, 'w')} × ${rng(es, 'd')}</td><td class="n">${rng(es, 'h')}</td><td class="n">${es.length}</td></tr>`;
 }).join('') + `<tr><td>Main street / side street width</td><td class="n">1.5 / 1.4</td><td class="n">paint</td><td class="n">—</td></tr><tr><td>House lots, west side (Finch side)</td><td class="n">6 deep × 2.8 (Finch 3.2)</td><td class="n">—</td><td class="n">5</td></tr>`;
 const zones = [['Town square + ring of stores', '8.4–21.7', '0–9.6'], ['Street of 8 small houses to the post office corner', '12.8–14', '9.7–16.7'], ['Finch side of the street (west)', '8–14', '16.8–30'], ['Maudie side of the street (east)', '16–22', '16.8–30.4'], ['Side street + Radley lot', '8–14.4', '30–35.4'], ["Deer's Pasture", '1.4–8', '16.8–30'], ['Schoolyard, oak, both schools', '1.4–16', '30–40'], ['Dump, Ewells, settlement, Link Deas', '23.6–30', '3–18.5'], ["Meridian highway + Barker's Eddy", '20.5–30', '4.3–27.5'], ['Harry Johnson, sawmill tracks, Quarters, First Purchase', '19–30', '34.6–40'], ['River (west edge) + signposts', '0–3.4', '0–40']];
+$('#insides tbody').innerHTML = EL.filter(e => e.inside).map(e => `<tr class="click" data-id="${e.id}"><td>${esc(short(e.name))}<br><small style="color:var(--mute)">${f1(e.w)} × ${f1(e.d)} × ${f1(e.h)} in</small></td><td>${e.inside.filter(it => it.n).map(it => `${esc(it.n)} <small style="color:var(--mute)">(${srcTag(it.src)})</small>`).join('; ')}</td></tr>`).join('');
+$('#insides').addEventListener('click', ev => { const r = ev.target.closest('tr.click'); if (!r) return; setOpen(r.dataset.id, true); selectEl(r.dataset.id, true); if (narrow()) $('#stage').scrollIntoView({ block: 'start' }); });
 $('#zones tbody').innerHTML = zones.map(z => `<tr><td>${esc(z[0])}</td><td class="n">${z[1]}</td><td class="n">${z[2]}</td></tr>`).join('');
 const sections = [['Buildings', ['house', 'store', 'tower', 'jail', 'porch', 'steps']], ['Trees & plants', ['tree', 'bush', 'hedge']], ['Streets, fences & rails', ['road', 'fence', 'fencebox', 'gate', 'border']], ['Areas to paint', ['flat']], ['Props, poles & signs', ['prop', 'car', 'pole', 'sign', 'moon', 'box']], ['Spots to label (pins)', ['marker', 'label']], ['Routes to draw (dashed)', ['path']]];
 $('#parts tbody').innerHTML = sections.map(([title, kinds]) => {
@@ -264,6 +274,30 @@ function mat(col, ex) { return new T.MeshStandardMaterial(Object.assign({ color:
 function mesh(geo, m, x, y, z, cast) { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = !!cast; o.receiveShadow = true; return o; }
 const darker = (c, k) => { const col = new T.Color(c); col.multiplyScalar(k); return col; };
 
+function buildInside(e, g, cx, cz, fy) {
+  e.inside.forEach(it => {
+    const grp = new T.Group(); grp.userData.item = it.n || ''; g.add(grp);
+    const put = (geo, col, x, y, z, ex) => { const o = mesh(geo, mat(col, ex), cx + x, fy + y, cz + z, false); o.userData.item = it.n || ''; grp.add(o); return o; };
+    const y = it.y, k = it.k;
+    if (k === 'wall') put(new T.BoxGeometry(it.w, it.h, it.d), it.col, it.dx, it.h / 2, it.dz);
+    else if (k === 'rug') put(new T.BoxGeometry(it.w, 0.012, it.d), it.col, it.dx, y + 0.006, it.dz);
+    else if (k === 'floor') { put(new T.BoxGeometry(it.w, it.h, it.d), it.col, it.dx, y, it.dz); }
+    else if (k === 'table') { put(new T.BoxGeometry(it.w * 0.9, it.h - 0.03, it.d * 0.9), it.col, it.dx, y + (it.h - 0.03) / 2, it.dz); put(new T.BoxGeometry(it.w, 0.03, it.d), it.ex.top || darker(it.col, 0.8), it.dx, y + it.h - 0.015, it.dz); }
+    else if (k === 'chair') { put(new T.BoxGeometry(it.w, it.h * 0.45, it.d), it.col, it.dx, y + it.h * 0.225, it.dz); put(new T.BoxGeometry(it.w, it.h, 0.04), it.col, it.dx, y + it.h / 2, it.dz - it.d / 2); }
+    else if (k === 'bed') { put(new T.BoxGeometry(it.w, it.h, it.d), it.col, it.dx, y + it.h / 2, it.dz); put(new T.BoxGeometry(it.w * 0.8, 0.04, it.d * 0.2), '#ffffff', it.dx, y + it.h + 0.02, it.dz - it.d * 0.36); }
+    else if (k === 'cyl') put(new T.CylinderGeometry(it.w / 2, it.w / 2, it.h, 16), it.col, it.dx, y + it.h / 2, it.dz);
+    else if (k === 'pole') { put(new T.CylinderGeometry(it.w / 2, it.w / 2, it.h, 8), it.col, it.dx, y + it.h / 2, it.dz); put(new T.BoxGeometry(0.2, 0.02, 0.02), it.col, it.dx, y + it.h - 0.05, it.dz); }
+    else if (k === 'lamp') put(new T.SphereGeometry(it.w / 2, 10, 8), it.col, it.dx, y, it.dz, { emissive: it.col, emissiveIntensity: 0.9 });
+    else if (k === 'pane') put(new T.BoxGeometry(it.w, it.h, it.d), it.col, it.dx, y + it.h / 2, it.dz, { emissive: it.col, emissiveIntensity: 0.35 });
+    else if (k === 'bars') { const hw = it.w / 2, hd = it.d / 2; for (let s = -hw; s <= hw + 1e-6; s += 0.08) [-hd, hd].forEach(zz => put(new T.CylinderGeometry(0.01, 0.01, it.h, 5), it.col, it.dx + s, y + it.h / 2, it.dz + zz));
+      for (let s = -hd; s <= hd + 1e-6; s += 0.08) [-hw, hw].forEach(xx => put(new T.CylinderGeometry(0.01, 0.01, it.h, 5), it.col, it.dx + xx, y + it.h / 2, it.dz + s)); }
+    else if (k === 'rows') { const n = it.ex.n || 1, m = it.ex.m || 1; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) put(new T.BoxGeometry(it.w, it.h, it.d), it.col, it.dx + i * (it.ex.sx || 0), y + it.h / 2, it.dz + i * (it.ex.sz || 0) + j * (it.ex.mz || 0)); }
+    else put(new T.BoxGeometry(it.w, it.h, it.d), it.col, it.dx, y + it.h / 2, it.dz);
+  });
+}
+function itemPos(e, it) { const [x, z] = P(e.x, e.z), k = it.ex || {}, lift = (e.stilts ? 0.12 : 0) + 0.04;
+  const ox = it.k === 'rows' ? ((k.n || 1) - 1) * (k.sx || 0) / 2 : 0, oz = it.k === 'rows' ? ((k.n || 1) - 1) * (k.sz || 0) / 2 + ((k.m || 1) - 1) * (k.mz || 0) / 2 : 0;
+  return new T.Vector3(x + it.dx + ox, lift + it.y + (it.k === 'rug' ? 0.05 : it.k === 'wall' ? it.h : it.h) + 0.08, z + it.dz + oz); }
 function buildEl(e) {
   const g = new T.Group(); g.userData.id = e.id;
   const [cx, cz] = e.x != null ? P(e.x, e.z) : [0, 0];
@@ -285,16 +319,21 @@ function buildEl(e) {
           else { const s = add(mesh(new T.BoxGeometry(L, h, e.width), m, (x + x0) / 2, h / 2 + 0.01, (z + z0) / 2)); s.rotation.y = -a; } } });
       break; }
     case 'house': case 'store': case 'tower': case 'jail': {
-      const lift = e.stilts ? 0.12 : 0, body = mat(e.col);
-      add(mesh(new T.BoxGeometry(e.w, e.h, e.d), body, cx, base + lift + e.h / 2, cz, true));
+      const lift = e.stilts ? 0.12 : 0, body = mat(e.col), lid = new T.Group(), R = e.inside ? o => (lid.add(o), o) : add;
+      if (e.inside) { const t = 0.05, y0 = base + lift;
+        add(mesh(new T.BoxGeometry(e.w, 0.04, e.d), mat(e.floor || '#cdbb96'), cx, y0 + 0.02, cz)).userData.item = '';
+        [-1, 1].forEach(k => { add(mesh(new T.BoxGeometry(e.w, e.h, t), body, cx, y0 + e.h / 2, cz + k * (e.d / 2 - t / 2), true)); add(mesh(new T.BoxGeometry(t, e.h, e.d - 2 * t), body, cx + k * (e.w / 2 - t / 2), y0 + e.h / 2, cz, true)); });
+        R(mesh(new T.BoxGeometry(e.w, 0.04, e.d), mat(darker(e.col, 0.85)), cx, y0 + e.h - 0.02, cz));
+        g.add(lid); g.userData.lid = lid; buildInside(e, g, cx, cz, y0 + 0.04); }
+      else add(mesh(new T.BoxGeometry(e.w, e.h, e.d), body, cx, base + lift + e.h / 2, cz, true));
       if (e.stilts) [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => add(mesh(new T.BoxGeometry(0.18, 0.12, 0.18), mat('#cfcac0'), cx + a * (e.w / 2 - 0.12), 0.06, cz + b * (e.d / 2 - 0.12))));
-      if (e.kind === 'store') { add(mesh(new T.BoxGeometry(e.w + 0.04, 0.08, e.d + 0.04), mat(e.roof || darker(e.col, 0.7)), cx, e.h + 0.04, cz, true));
+      if (e.kind === 'store') { R(mesh(new T.BoxGeometry(e.w + 0.04, 0.08, e.d + 0.04), mat(e.roof || darker(e.col, 0.7)), cx, e.h + 0.04, cz, true));
         if (e.lit) add(mesh(new T.BoxGeometry(e.w * 0.8, 0.25, 0.02), mat('#ffe27a', { emissive: '#ffcc33', emissiveIntensity: 0.9 }), cx, e.h * 0.62, cz - e.d / 2 - 0.011)); }
-      else if (e.kind === 'jail') { add(mesh(new T.BoxGeometry(e.w + 0.04, 0.08, e.d + 0.04), mat('#6e2419'), cx, e.h + 0.04, cz, true));
-        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => add(mesh(new T.ConeGeometry(0.12, 0.5, 6), mat('#6e2419'), cx + a * (e.w / 2 - 0.1), e.h + 0.3, cz + b * (e.d / 2 - 0.1), true)));
+      else if (e.kind === 'jail') { R(mesh(new T.BoxGeometry(e.w + 0.04, 0.08, e.d + 0.04), mat('#6e2419'), cx, e.h + 0.04, cz, true));
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => R(mesh(new T.ConeGeometry(0.12, 0.5, 6), mat('#6e2419'), cx + a * (e.w / 2 - 0.1), e.h + 0.3, cz + b * (e.d / 2 - 0.1), true)));
         for (let i = -1; i <= 1; i++) add(mesh(new T.BoxGeometry(0.04, 0.55, 0.22), mat('#1d1d1d'), cx + e.w / 2 + 0.01, e.h * 0.65, cz + i * 0.4)); }
       else { const rh = Math.min(e.w, e.d) * (e.kind === 'tower' ? 0.9 : 0.45);
-        const roof = add(mesh(new T.CylinderGeometry(0, 0.7071, 1, 4, 1), mat(e.roof || '#5b4636', e.roof === '#b9bec4' ? { metalness: .55, roughness: .4 } : null), cx, base + lift + e.h + rh / 2, cz, true));
+        const roof = R(mesh(new T.CylinderGeometry(0, 0.7071, 1, 4, 1), mat(e.roof || '#5b4636', e.roof === '#b9bec4' ? { metalness: .55, roughness: .4 } : null), cx, base + lift + e.h + rh / 2, cz, true));
         roof.rotation.y = Math.PI / 4; roof.scale.set(e.w * 1.08, rh, e.d * 1.08);
         if (e.id === 'chtower') add(mesh(new T.CylinderGeometry(0.28, 0.28, 0.04, 24), mat('#f4f1e8', { emissive: '#40382a', emissiveIntensity: .2 }), cx, e.h - 0.55, cz + e.d / 2 + 0.02)).rotation.x = Math.PI / 2;
         if (e.shutters) [-1, 1].forEach(s => add(mesh(new T.BoxGeometry(0.22, 0.45, 0.03), mat(e.shutters), cx + s * 0.75, e.h * 0.5, cz - e.d / 2 - 0.02))); }
@@ -396,8 +435,8 @@ function init3d() {
     if (!down || Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 5) return;
     const r = renderer.domElement.getBoundingClientRect(); ptr.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
     ray.setFromCamera(ptr, camera);
-    for (const h of ray.intersectObjects(scene.children, true)) { let o = h.object, vis = true, id = null; while (o) { if (!o.visible) vis = false; if (o.userData.id && !id) id = o.userData.id; o = o.parent; }
-      if (vis && id && byId[id].kind !== 'border') { selectEl(id, false); return; } }
+    for (const h of ray.intersectObjects(scene.children, true)) { let o = h.object, vis = true, id = null, item; while (o) { if (!o.visible) vis = false; if (item === undefined && o.userData.item !== undefined) item = o.userData.item; if (o.userData.id && !id) id = o.userData.id; o = o.parent; }
+      if (vis && id && byId[id].kind !== 'border') { if (byId[id].inside && !openSet.has(id)) { setOpen(id, true); selectEl(id, true, item); } else selectEl(id, false, item); return; } }
   });
   animate();
 }
@@ -417,7 +456,7 @@ function go(pos, tgt, now) {
   if (now || reduce) { camera.position.copy(pos); controls.target.copy(tgt); controls.update(); tween = null; return; }
   tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: tgt, s: performance.now(), d: 850 };
 }
-function frame(ids) {
+function frame(ids, pol = 0.85, minSpan = 4.5) {
   const core = ids.filter(id => !['road', 'border', 'flat'].includes(byId[id].kind) || byId[id].w < 8);
   if (core.length) ids = core;
   const b = new T.Box3(); ids.forEach(id => { const e = byId[id];
@@ -425,9 +464,9 @@ function frame(ids) {
     else if (e.kind === 'border') b.expandByPoint(new T.Vector3(-15, 0, -20)).expandByPoint(new T.Vector3(15, 0, 20));
     else if (objs[id]) { if (e.kind === 'label') { const [x, z] = P(e.x, e.z); b.expandByPoint(new T.Vector3(x, 0, z)); } else b.expandByObject(objs[id]); } });
   if (b.isEmpty()) return;
-  const c = b.getCenter(new T.Vector3()), s = b.getSize(new T.Vector3()), span = Math.max(s.x, s.z * 0.9, 4.5);
+  const c = b.getCenter(new T.Vector3()), s = b.getSize(new T.Vector3()), span = Math.max(s.x, s.z * 0.9, minSpan);
   const H = stage.clientHeight, vis = Math.max(0.35, (H - cardH()) / H);
-  const d = Math.min(70, fitDist(span * 1.3, span * 1.3 / vis) + 2.5), az = controls.getAzimuthalAngle(), pol = 0.85;
+  const pad = minSpan < 3 ? 0.6 : 2.5, k = minSpan < 3 ? 1.2 : 1.3, d = Math.min(70, fitDist(span * k, span * k / vis) + pad), az = controls.getAzimuthalAngle();
   const pos = new T.Vector3(c.x + d * Math.sin(pol) * Math.sin(az), c.y + d * Math.cos(pol), c.z + d * Math.sin(pol) * Math.cos(az));
   go(pos, new T.Vector3(c.x, 0, c.z));
 }
@@ -459,7 +498,7 @@ function animate(now) {
     camera.position.lerpVectors(tween.p0, tween.p1, q); controls.target.lerpVectors(tween.t0, tween.t1, q); if (k >= 1) tween = null; }
   controls.update();
   const pulse = reduce ? 0.55 : 0.45 + 0.3 * Math.sin(now / 260);
-  selected.forEach(id => objs[id] && objs[id].traverse(m => { if (m.material) { m.material.emissive.setHex(0xffc400); m.material.emissiveIntensity = pulse; } }));
+  selected.forEach(id => objs[id] && !openSet.has(id) && objs[id].traverse(m => { if (m.material && m.userData.item === undefined) { m.material.emissive.setHex(0xffc400); m.material.emissiveIntensity = pulse; } }));
   if (!reduce) beacons.forEach(b => { b.position.y = b.userData.y + 0.15 * Math.sin(now / 300); b.rotation.y = now / 600; });
   $('#needle').setAttribute('transform', `rotate(${(controls.getAzimuthalAngle() * 180 / Math.PI).toFixed(1)})`);
   renderer.render(scene, camera);
@@ -469,11 +508,19 @@ function animate(now) {
     const sel = l.d.classList.contains('sel'); if (!sel && !showNames && l.pr < 2) { l.d.style.display = 'none'; return; }
     v3.copy(l.pos).project(camera); const x = (v3.x + 1) / 2 * W, y = (1 - v3.y) / 2 * H;
     if (v3.z > 1 || x < -40 || x > W + 40 || y < 0 || y > H + 20) { l.d.style.display = 'none'; return; }
-    const w = l.d.textContent.length * (sel ? 6.8 : 6) + 14, h = sel ? 22 : 18, r = [x - w / 2, y - h, x + w / 2, y];
+    const tl = l.d.textContent.length, w = l.inner ? Math.min(180, tl * 6 + 14) : tl * (sel ? 6.8 : 6) + 14, h = l.inner ? Math.ceil(tl * 6 / 160) * 14 + 6 : sel ? 22 : 18, r = [x - w / 2, y - h, x + w / 2, y];
     if (placed.length && placed.some(p => r[0] < p[2] && r[2] > p[0] && r[1] < p[3] && r[3] > p[1])) { l.d.style.display = 'none'; return; }
     placed.push(r); l.d.style.display = ''; l.d.style.transform = `translate(${x.toFixed(1)}px,${(y - 6).toFixed(1)}px) translate(-50%,-100%)`;
   });
 }
+
+/* ---------- lift-off roofs ---------- */
+const openSet = new Set(); let roofsAll = false;
+function setOpen(id, on) { const e = byId[id], o = objs[id]; if (!e || !e.inside || !o) return; on ? openSet.add(id) : openSet.delete(id); o.userData.lid.visible = !on; if (on) o.traverse(m => { if (m.material && m.material.userData.e0) { m.material.emissive.copy(m.material.userData.e0); m.material.emissiveIntensity = m.material.userData.i0; } }); EL.forEach(x => { if (x.lidOf === id && objs[x.id]) objs[x.id].visible = !on; }); }
+function closeOthers(keep) { if (roofsAll) return; [...openSet].forEach(id => { if (!keep.includes(id)) setOpen(id, false); }); }
+function innerLabels(id) { const e = byId[id]; if (!e || !e.inside || !openSet.has(id) || !window.THREE || !renderer) return; e.inside.forEach(it => { if (!it.n) return; const d = document.createElement('div'); d.className = 'lb in'; d.textContent = it.n; $('#labels').appendChild(d); labelItems.push({ id, d, pos: itemPos(e, it), pr: 2.7, tmp: true, inner: true }); }); }
+function insideHtml(e, item) { return `<button class="roofbtn" data-roof="${e.id}">${openSet.has(e.id) ? 'Put the roof back' : 'Lift the roof off'}</button>${item ? `<p class="open" style="font-style:normal">You clicked: <b>${esc(item)}</b></p>` : ''}
+  <div class="meta">Inside${e.inNote ? ' · ' + esc(e.inNote) : ''}</div><ul class="inl">${e.inside.filter(it => it.n).map(it => `<li>${esc(it.n)} <small>(${srcTag(it.src)})</small></li>`).join('')}</ul>`; }
 
 /* ---------- selection & card ---------- */
 const card = $('#card');
@@ -487,23 +534,25 @@ function selectQuote(n, fly = true) {
     <div class="meta">Where it is on the model (tap one to zoom to it):</div>${anchorButtons(q.a)}
     <div class="meta">Details to build:</div><ul>${q.det.map(d => `<li>${esc(d)}</li>`).join('')}</ul>`;
   card.classList.add('on'); card.dataset.mode = 'q'; card.scrollTop = 0;
-  if (window.THREE && renderer) { const ids = q.a.flatMap(leaves); highlight(ids, q.a); resize(); if (fly) frame(ids); }
+  const opens = [...new Set(q.a.map(a => byId[a] && byId[a].in).filter(Boolean))]; closeOthers(opens); opens.forEach(b => setOpen(b, true));
+  if (window.THREE && renderer) { const ids = q.a.flatMap(leaves); highlight(ids, q.a); opens.forEach(innerLabels); resize(); if (fly) frame(opens.length ? opens : ids, opens.length ? 0.6 : 0.85, opens.length ? 2.4 : 4.5); }
   const btn = document.querySelector(`.qb[data-n="${n}"]`); if (btn && fly && !narrow()) btn.scrollIntoView({ block: 'nearest' });
 }
-function selectEl(id, fly) {
+function selectEl(id, fly, item) {
   const e = byId[id]; if (!e) return; cur = null;
+  closeOthers(e.inside ? [id] : e.in ? [e.in] : []); if (e.in) setOpen(e.in, true);
   document.querySelectorAll('.qb').forEach(b => b.setAttribute('aria-current', false));
   const qs = quotesForEl(id);
   card.innerHTML = `<div class="cardnav"><span class="meta">${esc(e.kind === 'path' ? 'Route' : e.kind === 'label' ? 'Ground label' : 'Piece')} · ${e.kind === 'label' ? '' : dims(e) + (e.pts ? '' : ' in') + ' · '}at ${where(e)} (from W, from N)</span><div><button data-nav="0" aria-label="Close">✕</button></div></div>
-    <h3>${esc(e.name)}</h3>${e.kind === 'sign' ? `<p class="open">Sign text: ${esc(e.text)}</p>` : ''}
+    <h3>${esc(e.name)}</h3>${e.kind === 'sign' ? `<p class="open">Sign text: ${esc(e.text)}</p>` : ''}${e.inside ? insideHtml(e, item) : ''}
     <div class="meta">${qs.length ? 'Quotes that point here:' : 'No quote points straight at this piece; it fills out the scene.'}</div>
     <div class="qnums">${qs.map(n => `<button data-q="${n}"><b>${n}</b> · ${esc(Q[n - 1].tag)}</button>`).join('')}</div>`;
   card.classList.add('on'); card.dataset.mode = 'e'; card.scrollTop = 0;
-  if (window.THREE && renderer) { highlight(leaves(id), [id]); resize(); if (fly) frame(leaves(id)); }
+  if (window.THREE && renderer) { highlight(leaves(id), [id]); innerLabels(e.inside ? id : e.in); resize(); if (fly) { const op = openSet.has(id) || e.in; frame(op && e.in ? [e.in] : leaves(id), op ? 0.6 : 0.85, op ? 2.4 : 4.5); } }
 }
 let step = -1;
 function showStory(i) {
-  cur = null; step = i;
+  cur = null; step = i; closeOthers([]);
   document.querySelectorAll('.qb').forEach(b => b.setAttribute('aria-current', false));
   let html = '', part = '';
   STORY.forEach((s, k) => { if (s.part !== part) { part = s.part; html += `<h4>${s.part === 'way there' ? 'On the way to the pageant' : 'On the way back (the attack)'}</h4>`; }
@@ -522,13 +571,15 @@ card.addEventListener('click', ev => {
   const sb = ev.target.closest('[data-step],[data-snav]');
   if (sb) { if (sb.dataset.step != null) showStory(+sb.dataset.step); else showStory(Math.min(STORY.length - 1, Math.max(0, step + +sb.dataset.snav))); return; }
   const b = ev.target.closest('button'); if (!b) return;
-  if (b.dataset.nav != null) { const k = +b.dataset.nav; if (!k) { card.classList.remove('on'); highlight([], []); resize(); cur = null; document.querySelectorAll('.qb').forEach(x => x.setAttribute('aria-current', false)); } else selectQuote(((cur || 1) - 1 + k + Q.length) % Q.length + 1); }
+  if (b.dataset.roof) { const id = b.dataset.roof; setOpen(id, !openSet.has(id)); selectEl(id, true); return; }
+  if (b.dataset.nav != null) { const k = +b.dataset.nav; if (!k) { card.classList.remove('on'); closeOthers([]); highlight([], []); resize(); cur = null; document.querySelectorAll('.qb').forEach(x => x.setAttribute('aria-current', false)); } else selectQuote(((cur || 1) - 1 + k + Q.length) % Q.length + 1); }
   else if (b.dataset.a) { const ids = leaves(b.dataset.a); highlight(ids, [b.dataset.a]); frame(ids); }
   else if (b.dataset.q) selectQuote(+b.dataset.q);
 });
 document.addEventListener('keydown', ev => { if (/INPUT|TEXTAREA/.test(document.activeElement.tagName) || !cur) return; if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') { ev.preventDefault(); selectQuote(cur % Q.length + 1); } if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') { ev.preventDefault(); selectQuote((cur - 2 + Q.length) % Q.length + 1); } });
 
 $('#bHome').addEventListener('click', () => view('home'));
+$('#bRoofs').addEventListener('click', ev => { roofsAll = !roofsAll; ev.currentTarget.setAttribute('aria-pressed', roofsAll); EL.filter(e => e.inside).forEach(e => setOpen(e.id, roofsAll)); });
 $('#bTop').addEventListener('click', () => view('top'));
 $('#bNames').addEventListener('click', ev => { showNames = !showNames; ev.currentTarget.setAttribute('aria-pressed', showNames); });
 $('#bRoutes').addEventListener('click', ev => { showRoutes = !showRoutes; ev.currentTarget.setAttribute('aria-pressed', showRoutes); EL.filter(e => e.kind === 'path').forEach(e => { if (objs[e.id]) objs[e.id].visible = showRoutes || selected.includes(e.id) || !!e.key; }); });

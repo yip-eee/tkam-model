@@ -5,6 +5,7 @@ An interactive 3D model of Maycomb laid out on a 30 × 40 inch board, built from
 - **Quotes tab:** click any quote to fly to and highlight the place on the model it describes.
 - **Click the model:** see which quotes point at any building, tree, fence or route.
 - **Pageant night:** step-by-step walk to the pageant and back, including the big oak and the attack.
+- **Lift-off roofs:** click an important building (courthouse, church, Finch house, Radley house, jail, Tribune, Maudie's, Dubose's, Rachel's, both schools, Ewell cabin, bank) to see inside, or use "Roofs off". Each inside piece is tagged as from a quote, from the book, or a layout guess.
 - **Build sheet:** every piece's size and position in inches for building the physical board.
 - **Full quote text:** paste the quote document to show each whole quote in the cards (stays in your browser).
 
