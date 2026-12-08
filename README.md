@@ -26,5 +26,6 @@ Open `index.html` in a browser, or turn on GitHub Pages for this repo (Settings 
 - The dump, the Ewells, Link Deas and the settlement are off a second highway running south toward Mobile, since the quotes only say "the highway" for them (q70, q76). The settlement sits beside the Quarters (an interpretation), and Tom's daily walk past the Ewells to Link Deas's field is from the book (ch. 19).
 - The back street runs behind the Finch side, past Deer's Pasture, from the schoolyard to the Meridian highway, so Cecil can get home round by town without passing the Radley Place or Mrs. Dubose (q21, q22).
 - A title and legend panel fills the free top-right corner.
+- The Radley house sits at the bend at the end of the street, turned 15° to face up it, so its porch looks over the whole neighborhood (q8, q91). The view lines from the porch show what Scout sees.
 - Every piece has a "why it's here" note (quotes, the book, or a stated layout choice) in its card and in the build sheet.
 - Calpurnia's house is assumed to be in the Quarters; long distances are squeezed to fit the board.

@@ -527,6 +527,37 @@ const WHY2 = {
 };
 Object.entries(WHY2).forEach(([id,t]) => S(id,{pos:t}));
 
+// ---------- the Radley Place at the bend, facing up the whole street (q8, q91) ----------
+S('mainst',{pts:[[15,8.4],[15,29.6],[15.9,30.6],[17.6,30.9],[19,31.8],[19.5,33.4],[19.5,40]]});
+const RPV = [14.9,33.4], RT = 15;
+S('radley',{x:14.9,z:33.4,turn:RT,pivot:RPV}); S('radley_porch',{x:14.9,z:32.25,turn:RT,pivot:RPV}); S('radley_steps',{x:14.9,z:31.85,turn:RT,pivot:RPV});
+S('radley_window',{x:15.9,z:32.45,turn:RT,pivot:RPV}); S('cannas',{x:13.6,z:32.05,turn:RT,pivot:RPV});
+S('radley_back',{x:14.9,z:34.55,turn:RT,pivot:RPV}); S('radley_sidewin',{x:13.35,z:33.5,turn:RT,pivot:RPV});
+S('radleylot',{x:12.9,w:9.8});
+S('radley_picket',{pts:[[8,31.42],[14.6,31.42],[15.8,31.42],[17.8,31.42]]}); S('radley_gate',{x:15.2,z:31.42});
+S('radley_backfence',{pts:[[8,35.35],[17.8,35.35]]});
+S('radley_garden',{x:11.9,z:34.85,w:2.4}); S('radley_outhouse',{x:17.1,z:34.7});
+S('radoak1',{x:11.4,z:33.4}); S('radoak2',{x:17.3,z:33.2});
+S('route_tim',{pts:[[18.9,37.0],[18.9,34.0],[18.3,32.4],[17.2,31.7],[15.6,31.4],[14.8,30.6]]});
+S('route_south',{pts:[[19.5,40],[19.5,33.4],[19,31.8],[17.6,30.9],[15.4,30.4],[15.4,24.3],[15.4,9]]});
+S('route_cal',{pts:[[13.3,22.75],[14.6,22.9],[14.6,29.6],[15.9,30.4],[17.6,30.6],[19.2,31.6],[19.8,33.4],[19.2,38.6],[20.6,39.1]]});
+S('route_escort',{pts:[[13.4,24.3],[14.1,24.9],[14.1,29.8],[15.2,30.9],[15.2,31.5],[15.3,31.9]]});
+S('viewline',{name:'View up the street to the post office corner (from the long shuttered window)',pts:[[16.1,32.6],[15.4,29.5],[15.1,10],[13.6,9.4]]});
+path('view_maudie','View from the Radley porch: Miss Maudie’s',[[15.2,32.1],[17.4,26.9]],'#ffd400');
+path('view_stephanie','View from the Radley porch: Miss Stephanie’s',[[15.2,32.1],[17.5,24.0]],'#ffd400');
+path('view_finch','View from the Radley porch: the Finch porch swing',[[15.2,32.1],[13.3,23.7]],'#ffd400');
+path('view_rachel','View from the Radley porch: Miss Rachel’s',[[15.2,32.1],[12.6,20.9]],'#ffd400');
+path('view_dubose','View from the Radley porch: Mrs. Dubose’s',[[15.2,32.1],[12.6,18.2]],'#ffd400');
+group('radleyviews','Everything Scout sees from the Radley porch',['viewline','view_maudie','view_stephanie','view_finch','view_rachel','view_dubose']);
+const WHY3 = {
+ radley:'Three doors south of the Finches (q5). It juts into the sharp curve at the end of the street, so walking south you face its porch (q8). It is turned 15° to face up the street: from its porch Scout sees the street lights to town, Miss Maudie’s, Miss Stephanie’s, the Finch porch swing, Miss Rachel’s and Mrs. Dubose’s, and from the shuttered window the post office corner (q91).',
+ radley_porch:'Faces up the street (q8, q91).',
+ radleyviews:'The view from the Radley porch (q91).',
+ mainst:'Runs straight to the Radley Place, then bends sharply around it (q8).',
+ radley_gate:'Straight across the side street from the corner light-pole (q15, q92).'
+};
+Object.entries(WHY3).forEach(([id,t]) => S(id,{pos:t}));
+
 window.MAYCOMB_EL = EL;
 
 // ---------- the 92 quotes ----------
@@ -622,7 +653,7 @@ const Q = [
 [88,'Nathan','300','Think we’re almost to the','Almost to the road',['Almost to the big oak on the way back','A few yards past it is the road','From the road they can see the street light','Attack spot between the oak and the road'],['bigoak','route_return','attackspot','sidestreet','lightpole']],
 [89,'Nathan','302','By the time I reached','The man in the front yard',['Man carrying Jem across the Finch front yard'],['route_boo','finchyard']],
 [90,'Nathan','319–320','[I]f Miss Stephanie Crawford was','Walking Boo home',['Miss Stephanie’s upstairs window','Down the sidewalk'],['stephanie_window','route_escort','sidewalkW']],
-[91,'Nathan','320','I turned to go home.','The view from the Radley porch',['Street lights to town','Miss Maudie’s, Miss Stephanie’s, the Finch porch swing, Miss Rachel’s, Mrs. Dubose’s','Brown door; long shuttered window','Post office corner in sight'],['radley_porch','radley_window','viewline','streetlights','maudie','stephanie','porchswing','rachel','dubose','postoffice']],
+[91,'Nathan','320','I turned to go home.','The view from the Radley porch',['Street lights to town','Miss Maudie’s, Miss Stephanie’s, the Finch porch swing, Miss Rachel’s, Mrs. Dubose’s','Brown door; long shuttered window','Post office corner in sight'],['radley_porch','radley_window','radleyviews','streetlights','maudie','stephanie','porchswing','rachel','dubose','postoffice']],
 [92,'Nathan','320','We came to the street','Boo’s front gate',['Street light on the corner','Radley front gate','Steps up to the porch'],['lightpole','radley_gate','radley_steps']]
 ];
 window.MAYCOMB_STORY = [

@@ -190,7 +190,7 @@ const lbText = e => e.kind === 'sign' ? (ARROW[e.dir] || '') + e.text : e.label 
 const f1 = v => (Math.round(v * 10) / 10).toString();
 const dims = e => e.kind === 'road' || e.kind === 'fence' || e.kind === 'path' ? lenOf(e.pts) + '" long' : `${f1(e.w)} × ${f1(e.d)} × ${f1(e.h)}`;
 const lenOf = pts => f1(pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0));
-const where = e => e.pts ? `${f1(e.pts[0][0])}, ${f1(e.pts[0][1])} → ${f1(e.pts.at(-1)[0])}, ${f1(e.pts.at(-1)[1])}` : `${f1(e.x)}, ${f1(e.z)}`;
+const where = e => e.pts ? `${f1(e.pts[0][0])}, ${f1(e.pts[0][1])} → ${f1(e.pts.at(-1)[0])}, ${f1(e.pts.at(-1)[1])}` : `${f1(e.x)}, ${f1(e.z)}` + (e.id === 'radley' && e.turn ? ` · turned ${e.turn}° to the north-east` : '');
 const STUDENTS = ['Nihaar', 'David', 'Nitish', 'Jayden', 'Nathan'];
 let fullText = null;
 try { const s = localStorage.getItem('maycomb-quotes-v1'); if (s) fullText = JSON.parse(s); } catch (_) {}
@@ -300,7 +300,9 @@ function buildInside(e, g, cx, cz, fy) {
 }
 function itemPos(e, it) { const [x, z] = P(e.x, e.z), k = it.ex || {}, lift = (e.stilts ? 0.12 : 0) + 0.04;
   const ox = it.k === 'rows' ? ((k.n || 1) - 1) * (k.sx || 0) / 2 : 0, oz = it.k === 'rows' ? ((k.n || 1) - 1) * (k.sz || 0) / 2 + ((k.m || 1) - 1) * (k.mz || 0) / 2 : 0;
-  return new T.Vector3(x + it.dx + ox, lift + it.y + (it.k === 'rug' ? 0.05 : it.k === 'wall' ? it.h : it.h) + 0.08, z + it.dz + oz); }
+  let wx = x + it.dx + ox, wz = z + it.dz + oz;
+  if (e.turn) { const [px, pz] = P(...(e.pivot || [e.x, e.z])), t = e.turn * Math.PI / 180, rx = wx - px, rz = wz - pz; wx = px + rx * Math.cos(t) - rz * Math.sin(t); wz = pz + rx * Math.sin(t) + rz * Math.cos(t); }
+  return new T.Vector3(wx, lift + it.y + it.h + (it.k === 'rug' ? 0.05 : 0) + 0.08, wz); }
 function buildEl(e) {
   const g = new T.Group(); g.userData.id = e.id;
   const [cx, cz] = e.x != null ? P(e.x, e.z) : [0, 0];
@@ -438,7 +440,9 @@ function init3d() {
   scene.add(sun);
   scene.add(mesh(new T.BoxGeometry(31, 0.8, 41), mat('#7a5a3c'), 0, -0.4, 0));
   scene.add(mesh(new T.BoxGeometry(30, 0.02, 40), mat('#97a265'), 0, -0.005, 0));
-  EL.forEach(e => { if (e.kind === 'group') return; const g = buildEl(e); objs[e.id] = g; scene.add(g); });
+  EL.forEach(e => { if (e.kind === 'group') return; let g = buildEl(e);
+    if (e.turn) { const [px, pz] = P(...(e.pivot || [e.x, e.z])), pv = new T.Group(); pv.position.set(px, 0, pz); g.position.set(-px, 0, -pz); pv.add(pv.userData.inner = g); pv.rotation.y = -e.turn * Math.PI / 180; pv.userData.id = e.id; pv.userData.lid = g.userData.lid; g = pv; }
+    objs[e.id] = g; scene.add(g); });
   // grid
   const gp = []; for (let x = 0; x <= 30; x++) gp.push(x - 15, 0.16, -20, x - 15, 0.16, 20); for (let z = 0; z <= 40; z++) gp.push(-15, 0.16, z - 20, 15, 0.16, z - 20);
   const gg = new T.BufferGeometry(); gg.setAttribute('position', new T.Float32BufferAttribute(gp, 3));
