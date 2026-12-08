@@ -189,7 +189,6 @@ group('azaleas','Miss Maudie’s azaleas (keep out!)',['azalea1','azalea2']);
 e('mpecan1','Miss Maudie’s pecan tree','tree',20.9,26.3,1.1,1.1,2.6,'#5c7a3e');
 e('mpecan2','Miss Maudie’s pecan tree','tree',21.4,27.7,1.1,1.1,2.6,'#5c7a3e');
 group('maudie_pecans','Miss Maudie’s pecan trees (east of her house)',['mpecan1','mpecan2']);
-e('moon','The moon rising in the east','moon',23.2,27,0.9,0.9,0.9,'#f4f0d8',{y:6});
 e('hydrant','Fire hydrant (hose bursts)','prop',16.15,25.6,0.15,0.15,0.3,'#c8312b');
 e('roofman1','Man on the next roof beating out sparks','prop',18.6,24.0,0.15,0.15,0.35,'#2b2b2b',{y:2.7});
 e('roofman2','Man on the next roof beating out sparks','prop',18.6,29.6,0.15,0.15,0.35,'#2b2b2b',{y:2.0});
@@ -453,7 +452,6 @@ const WHY = {
  calhouse:'An assumption: the quote only says Atticus drove her home (q34).',
  qcabin1:'Homes in the Quarters (q50).', qcabin2:'Homes in the Quarters (q50).',
  backst:'Cecil’s way round by the back street and town (q22). Which side of the main street it runs on is a layout choice.',
- moon:'In the east, behind Miss Maudie’s pecan trees (q26).',
  maudie_pecans:'Behind Miss Maudie’s house, on the east side (q26).',
  sign_meridian:'Points west along the Meridian highway (see the highway note: q23, q56, q63).',
  sign_junction:'Maycomb Junction is in Abbott County (q23), across the river (q56), 14 miles out (q57): west.',
@@ -476,7 +474,6 @@ Object.entries(WHY).forEach(([id,t]) => { const x = EL.find(y=>y.id===id); if (x
 
 // ---------- east side: highway south to Mobile, the dump road, Ewells, settlement, Link Deas ----------
 road('mobilehwy','Highway south toward Mobile (the dump road turns off it)',[[20.5,4.9],[24,4.9],[24,32.4],[20.6,34.7]],1.2,'#9b4a2c');
-EL.find(x=>x.id==='roads').members.push('mobilehwy');
 S('dumproad',{pts:[[24.6,24.3],[29.4,24.3]]}); S('lane',{pts:[[29.4,24.3],[29.4,32.9]]});
 S('linkhouse',{x:25.5,z:23.4,w:1.2,d:0.9}); S('linkstore',{x:22.85,z:22.6,w:1.0,d:1.2});
 S('dump',{x:27.15,z:23.05,w:1.5,d:1.7}); S('spring',{x:26.65,z:22.45});
@@ -489,7 +486,6 @@ S('settlementflat',{x:28.4,z:34.4,w:3.2,d:3.2,name:'Negro settlement beside the 
 S('scabin0',{x:27.6,z:33.6}); S('scabin1',{x:29.1,z:34.4}); S('scabin2',{x:27.6,z:35.4});
 S('harryj',{x:22.6,z:35.7});
 e('cottonfield','Link Deas’s cotton field (where Tom Robinson works)','flat',27.45,12.7,5.1,13.4,0.06,'#c9c08a',{cotton:true});
-e('legend','Title and legend panel','plaque',26.0,2.15,7.2,3.5,0.15,'#efe6cf');
 S('route_tomfamily',{pts:[[24.0,16.0],[24.0,24.3],[29.4,24.3],[29.4,32.9],[28.6,33.5]]});
 S('route_helenshort',{pts:[[28.2,33.6],[29.4,32.9],[29.4,24.6],[26.1,24.6],[25.5,23.95]]});
 S('route_helenlong',{pts:[[26.9,34.4],[23.5,33.0],[24.0,32.4],[24.0,25.0],[24.9,24.6],[25.1,24.0]]});
@@ -521,7 +517,6 @@ const WHY2 = {
  cottonfield:'From the book (ch. 19): Tom works for Link Deas and passes the Ewell place going to and from the field.',
  route_tom:'From the book (ch. 19): Tom passes the Ewell place every day on his way to and from Link Deas’s field.',
  harryj:'Southern edge of town (q42), by the highway south.',
- legend:'Your request: a title, compass, route key, scale note and your group’s names in the free corner.',
  lotsNW:'Yards behind the houses on the way to the post office corner (q60).', lotsNE:'Yards behind the small houses you asked for on the east side.',
  sign_meridian:'Points west where the Meridian highway crosses the river (q23, q56, q63).'
 };
@@ -558,6 +553,51 @@ const WHY3 = {
 };
 Object.entries(WHY3).forEach(([id,t]) => S(id,{pos:t}));
 
+// ---------- road types: highway, residential street, dirt road ----------
+['sqN','sqS','sqW','sqE','mainst'].forEach(id=>S(id,{rtype:'street'}));
+['sidestreet','backst'].forEach(id=>S(id,{rtype:'side'}));
+['meridianhwy','mobilehwy'].forEach(id=>S(id,{rtype:'highway',width:1.1}));
+['dumproad','lane','eddyroad'].forEach(id=>S(id,{rtype:'dirt',width:0.5}));
+S('tracks',{rtype:'rail'});
+window.MAYCOMB_ROADTYPES = [
+ {t:'highway',name:'Highway',look:'Gray gravel with pale shoulders',width:'1.1 in',ids:['meridianhwy','mobilehwy'],ev:'Roads out of town to other places: the Meridian highway the cars come in on (q63), where you catch a ride on a cotton wagon or from a passing motorist (q75); "the highway" the dump road turns off (q70, q76).'},
+ {t:'street',name:'Main street',look:'Wide red clay, sidewalks along the neighborhood',width:'1.5 in (1 in round the square)',ids:['mainst','sqN','sqS','sqW','sqE'],ev:'The main residential street the Finches live on (q4) and the streets round the square; Maycomb’s streets turn to "red slop" in the rain, with grass on the sidewalks (q2).'},
+ {t:'side',name:'Side and back streets',look:'Narrow, paler clay, no sidewalks',width:'1 in (side), 0.8 in (back)',ids:['sidestreet','backst'],ev:'The side street in front of the Radley house (q15, q20) and the back street Cecil takes (q22): smaller streets off the main one.'},
+ {t:'dirt',name:'Dirt road (off-road)',look:'Narrow tan dirt with wheel ruts',width:'0.5 in',ids:['dumproad','lane','eddyroad'],ev:'"A dirt road ran from the highway past the dump" (q70), the "narrow lane" to the cabins (q76), and the dirt road to Barker’s Eddy (q75).'}
+];
+
+// ---------- tighter Radley lot, angled Radley house and high school, oak by the Radley lot ----------
+S('sidestreet',{pts:[[9.0,30.5],[14.3,30.5]],width:1.0,lp:[11.0,30.5]});
+S('mainst',{pts:[[15,8.4],[15,29.6],[15.7,30.2],[17.4,30.35],[18.9,31.2],[19.5,33.0],[19.5,40]]});
+const RPV2 = [14.5,33.0], RT2 = 25;
+[['radley',14.5,33.0],['radley_porch',14.5,31.85],['radley_steps',14.5,31.45],['radley_window',15.5,32.05],['cannas',13.5,31.75],['radley_back',14.5,34.15],['radley_sidewin',12.95,33.1]].forEach(([id,x,z])=>S(id,{x,z,turn:RT2,pivot:RPV2}));
+S('radleylot',{x:14.7,z:33.625,w:5.4,d:5.05});
+S('radley_picket',{pts:[[12.0,31.1],[14.7,31.1],[15.7,31.1],[17.4,31.1]]}); S('radley_gate',{x:15.2,z:31.1});
+S('radley_backfence',{pts:[[12.0,36.15],[17.4,36.15]]});
+S('radley_garden',{x:15.0,z:35.65,w:2.4,d:0.7}); S('radley_outhouse',{x:17.0,z:35.75});
+S('radoak1',{x:16.6,z:34.6}); S('radoak2',{x:17.0,z:33.3});
+S('chickenyard',{x:12.85,z:35.3,w:1.5,d:1.4}); S('pecan1',{x:12.45,z:35.0}); S('pecan2',{x:13.1,z:35.8});
+S('liveoak1',{x:12.25,z:31.6}); S('liveoak2',{x:12.9,z:31.6}); S('knothole',{x:12.9,z:31.3}); S('roots',{x:12.6,z:30.75});
+S('pants',{x:13.9,z:36.15});
+S('schoolyardW',{x:6.7,z:35,w:10.6,d:10}); S('schoolyardS',{x:14.4,z:38.1,w:4.8,d:3.8});
+S('bigoak',{x:10.0,z:33.6,lp:[10.0,35.3]}); S('sand',{x:10.0,z:33.6,lp:[7.9,33.4]});
+S('attackspot',{x:9.2,z:31.9});
+S('highschool',{x:5.0,z:36.9,turn:25,pivot:[5.0,36.9]});
+S('route_pageant',{pts:[[13.9,24.3],[14.1,25],[14.1,29.6],[13,30.5],[9.6,30.6],[8.6,31.2],[8.6,33.0],[7.0,34.6],[5.8,35.3]],lp:[7.6,32.2]});
+S('route_return',{pts:[[5.6,35.6],[7.0,35.0],[8.6,34.4],[9.4,33.1],[9.3,32.3],[9.2,31.95],[9.5,31.1]],lp:[8.0,35.8]});
+S('route_boo',{pts:[[9.2,31.9],[9.8,30.8],[13.4,30.5],[14.1,29.6],[14.1,25.4],[13.6,24.8]]});
+S('route_escape',{pts:[[13.9,36.3],[11.4,35.0],[9.0,32.6],[6.0,31],[5.4,29.4],[8,24.3],[10.05,24.3]]});
+S('route_jem',{pts:[[10.05,24.3],[7.6,24.6],[5.8,28],[5.8,31.5],[9.5,35.6],[13.9,36.3]]});
+S('route_tim',{pts:[[18.9,37.0],[18.9,33.6],[18.4,31.7],[17.2,30.9],[15.8,30.8],[14.8,30.5]]});
+S('route_south',{pts:[[19.5,40],[19.5,33.0],[18.9,31.2],[17.4,30.35],[15.4,30.0],[15.4,24.3],[15.4,9]]});
+S('route_cal',{pts:[[13.3,22.75],[14.6,22.9],[14.6,29.6],[15.7,30.1],[17.4,30.2],[19.2,31.0],[19.8,33.0],[19.2,38.6],[20.6,39.1]]});
+S('route_escort',{pts:[[13.4,24.3],[14.1,24.9],[14.1,29.8],[15.2,30.6],[15.2,31.1],[15.16,31.6]]});
+S('viewline',{pts:[[15.8,32.5],[15.4,29.5],[15.1,10],[13.6,9.4]]});
+['view_maudie','view_stephanie','view_finch','view_rachel','view_dubose'].forEach(id=>{ const x=EL.find(y=>y.id===id); x.pts[0]=[15.1,31.75]; });
+S('radley',{pos:'Three doors south of the Finches (q5). It juts into the sharp curve at the end of the street, so walking south you face its porch (q8). It is turned 25° to face up the street: from its porch Scout sees the street lights to town, Miss Maudie’s, Miss Stephanie’s, the Finch porch swing, Miss Rachel’s and Mrs. Dubose’s, and from the shuttered window the post office corner (q91).'});
+S('highschool',{pos:'Beyond the grammar school (q77); its auditorium lights are seen in the distance from the oak (q86). Turned 25° to face across the schoolyard toward the oak and the Radley lot.'});
+S('bigoak',{pos:'The schoolyard’s one oak, right by the Radley lot (q31, q86), a few yards from the road (q88).'});
+
 window.MAYCOMB_EL = EL;
 
 // ---------- the 92 quotes ----------
@@ -588,7 +628,7 @@ const Q = [
 [23,'Nihaar','40','[H]e had ridden the train','Dill’s train ride',['Meridian → Maycomb Junction (in Abbott County)'],['sign_junction']],
 [24,'Nihaar','47','Jem and I had always','Miss Maudie’s yard',['Her yard','Her azaleas'],['maudie','azaleas']],
 [25,'Nihaar','56','Jem asked him if we','Miss Rachel’s fishpool',['Fishpool','Low wall between Miss Rachel’s yard and the Finch driveway'],['fishpool','lowwall','driveway']],
-[26,'Nihaar','56','He pointed to the east.','Moonrise',['Moon rising in the east behind Miss Maudie’s pecan trees'],['moon','maudie_pecans']],
+[26,'Nihaar','56','He pointed to the east.','Moonrise',['Moon rising in the east behind Miss Maudie’s pecan trees'],['maudie_pecans']],
 [27,'Nihaar','57','Mr. Avery boarded across the','Mr. Avery’s porch',['Boarding house across from Mrs. Dubose','Porch where he sits and sneezes'],['avery','avery_porch']],
 [28,'Nihaar','58','We thought it was better','Under the back fence',['High wire fence at the rear of the Radley lot','Large garden','Narrow wooden outhouse'],['radley_backfence','radley_garden','radley_outhouse']],
 [29,'Nihaar','58–59','The back of the Radley','The Radley back porch',['Ramshackle porch the width of the house','Two doors, two dark windows','Two-by-four post','Franklin stove + hat-rack mirror'],['radley_back']],
