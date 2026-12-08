@@ -106,10 +106,10 @@ e('mobcar4','Car','car',10,5.4,0.4,0.75,0.35,'#403a46');
 group('mobcars','Four dusty cars stopped at the jail',['mobcar1','mobcar2','mobcar3','mobcar4']);
 
 // ---------- street to the post office corner ----------
-for(let i=0;i<8;i++){const east=i>3,k=i%4; e(i?'h8_'+i:'cecil',i?'House on the way to the post office corner ('+(east?'east':'west')+' side)':'Cecil Jacobs’ house (next to the post office)','house',east?18.6:11.6,10.5+k*1.8,2.0,1.6,1.4,'#e7e2d4',{roof:'#6b5a4a'});}
-e('lotsNW','Yards toward the post office corner, west side','flat',11,13.2,6,7.2,0.03,'#93a868');
-e('lotsNE','Yards toward the post office corner, east side','flat',19.1,13.2,6.3,7.2,0.03,'#93a868');
+for(let i=0;i<8;i++) e(i?'h8_'+i:'cecil',i?'House on the way to the post office corner':'Cecil Jacobs’ house (next to the post office)','house',13.2,10.15+i*0.875,0.8,0.7,0.8,'#e7e2d4',{roof:'#6b5a4a'});
 group('eight','The eight houses between Mrs. Dubose’s and the post office corner',['cecil','h8_1','h8_2','h8_3','h8_4','h8_5','h8_6','h8_7']);
+for(let i=0;i<8;i++) e('h8e_'+i,'House on the way to the post office corner (east side)','house',16.8,10.15+i*0.875,0.8,0.7,0.8,'#e7e2d4',{roof:'#6b5a4a'});
+group('eightE','Eight small houses on the east side toward the post office corner',['h8e_0','h8e_1','h8e_2','h8e_3','h8e_4','h8e_5','h8e_6','h8e_7']);
 for(let i=0;i<6;i++) e('sl'+i,'Street light','pole',i%2?15.95:14.05,10+i*3.6,0.1,0.1,1.6,'#444');
 group('streetlights','Street lights all the way down the street to town',['sl0','sl1','sl2','sl3','sl4','sl5','sqlight']);
 
@@ -249,7 +249,7 @@ sign('sign_mobile','Signpost: Mobile bus',29.3,31.6,'Mobile bus route →');
 sign('sign_hounds','Signpost: county hounds',29.3,33.8,'County hounds: 10 mi out the road →');
 
 // ---------- zone labels ----------
-label('zone_business','Business section (up the street past Mrs. Dubose’s)',15,13.3);
+label('zone_business','Business section (up the street past Mrs. Dubose’s)',11.5,13.5);
 label('eddylabel','Barker\u2019s Eddy',28.3,25.2);
 label('zone_south','Southern neighborhood (the kids’ old territory)',11,27.4);
 
@@ -259,7 +259,7 @@ path('telescope','Line of sight: treehouse to schoolyard (two-power telescope)',
 path('route_kidsrun','Kids’ run up the sidewalk to meet Atticus',[[13.9,24.3],[14.1,23.5],[14.1,10],[13.9,9.7]],'#ff8a00');
 path('route_upstreet','Up the street past Mrs. Dubose’s to the business section',[[15.9,24.6],[15.9,9.7],[16,8.6]],'#ffd400');
 path('route_atticus','Atticus’s walk: bank → home (4 trips a day ≈ 2 miles)',[[9.7,7.4],[10.3,7.9],[15,7.9],[14.6,8.6],[14.6,24.3],[13.9,24.3]],'#5ad1ff');
-path('route_cecil','Cecil Jacobs’ long way round (1 mile a day)',[[12.6,10.5],[14.3,10.4],[14.6,9.8],[15,7.9],[23,7.9],[23,33.4],[20,34.6],[19.5,35.9],[16.4,36],[13.6,37.3]],'#c86bff');
+path('route_cecil','Cecil Jacobs’ long way round (1 mile a day)',[[13.65,10.15],[14.6,9.8],[15,7.9],[23,7.9],[23,33.4],[20,34.6],[19.5,35.9],[16.4,36],[13.6,37.3]],'#c86bff');
 path('route_escape','Escape from the Radley back yard',[[10.2,35.6],[7.4,34.6],[5.4,31],[5.4,29.4],[8,24.3],[10.05,24.3]],'#ff3b30');
 path('route_jem','Jem goes back for his pants',[[10.05,24.3],[7.6,24.6],[5.8,28],[5.8,31.5],[6.5,35.9],[10.4,35.6]],'#c86bff');
 path('route_cal','Atticus drives Calpurnia home',[[13.3,22.75],[14.6,22.9],[14.6,29.6],[15.3,31.6],[18.9,34.6],[19.2,38.6],[20.6,39.1]],'#5ad1ff');
