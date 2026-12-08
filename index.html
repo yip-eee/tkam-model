@@ -368,8 +368,9 @@ function buildEl(e) {
         [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => R(mesh(new T.ConeGeometry(0.12, 0.5, 6), mat('#6e2419'), cx + a * (e.w / 2 - 0.1), e.h + 0.3, cz + b * (e.d / 2 - 0.1), true)));
         for (let i = -1; i <= 1; i++) add(mesh(new T.BoxGeometry(0.04, 0.55, 0.22), mat('#1d1d1d'), cx + e.w / 2 + 0.01, e.h * 0.65, cz + i * 0.4)); }
       else { const rh = Math.min(e.w, e.d) * (e.kind === 'tower' ? 0.9 : 0.45);
-        const roof = R(mesh(new T.CylinderGeometry(0, 0.7071, 1, 4, 1), mat(e.roof || '#5b4636', e.roof === '#b9bec4' ? { metalness: .55, roughness: .4 } : null), cx, base + lift + e.h + rh / 2, cz, true));
-        roof.rotation.y = Math.PI / 4; roof.scale.set(e.w * 1.08, rh, e.d * 1.08);
+        const rg = new T.CylinderGeometry(0, 0.7071, 1, 4, 1); rg.rotateY(Math.PI / 4);
+        const roof = R(mesh(rg, mat(e.roof || '#5b4636', e.roof === '#b9bec4' ? { metalness: .55, roughness: .4 } : null), cx, base + lift + e.h + rh / 2, cz, true));
+        roof.scale.set(e.w, rh, e.d);
         if (e.id === 'chtower') add(mesh(new T.CylinderGeometry(0.28, 0.28, 0.04, 24), mat('#f4f1e8', { emissive: '#40382a', emissiveIntensity: .2 }), cx, e.h - 0.55, cz + e.d / 2 + 0.02)).rotation.x = Math.PI / 2;
         if (e.shutters) [-1, 1].forEach(s => add(mesh(new T.BoxGeometry(0.22, 0.45, 0.03), mat(e.shutters), cx + s * 0.75, e.h * 0.5, cz - e.d / 2 - 0.02))); }
       break; }

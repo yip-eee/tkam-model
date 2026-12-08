@@ -598,6 +598,21 @@ S('radley',{pos:'Three doors south of the Finches (q5). It juts into the sharp c
 S('highschool',{pos:'Beyond the grammar school (q77); its auditorium lights are seen in the distance from the oak (q86). Turned 25° to face across the schoolyard toward the oak and the Radley lot.'});
 S('bigoak',{pos:'The schoolyard’s one oak, right by the Radley lot (q31, q86), a few yards from the road (q88).'});
 
+// ---------- Link Deas by his cotton field, highway south re-routed ----------
+S('mobilehwy',{pts:[[20.5,4.9],[24,4.9],[24,26.4],[21.6,28.6],[19.5,33.0]]});
+S('cottonfield',{x:28.2,z:12.3,w:3.6,d:12.6});
+S('linkhouse',{x:25.5,z:12.3,w:1.2,d:0.9}); S('linkstore',{x:22.85,z:12.3,w:1.0,d:1.2});
+S('harryj',{x:22.4,z:34.6});
+S('route_helenshort',{pts:[[28.2,33.6],[29.4,32.9],[29.4,24.6],[24.3,24.6],[24.3,12.8],[24.9,12.4]]});
+S('route_helenlong',{pts:[[27.0,35.6],[24.0,36.0],[20.4,35.6],[19.6,33.4],[21.6,28.6],[23.6,26.4],[23.6,12.8],[24.9,12.4]]});
+S('route_tom',{pts:[[28.4,33.6],[29.4,32.9],[29.4,24.6],[24.3,24.6],[24.3,19.0],[26.8,18.3]]});
+S('route_tomfamily',{pts:[[24.0,20.0],[24.0,24.3],[29.4,24.3],[29.4,32.9],[28.6,33.5]]});
+S('linkhouse',{pos:'Beside his cotton field on the highway, on the town side of the Ewells’. The quotes say Helen’s public road to his house passes the Ewells’ (q78–q80) and his store is not far from it (q80); in the book Tom passes the Ewell place to reach Link’s field (ch. 19). Nothing puts the house right next to the Ewells, so it stands by his field, about 12 in. (roughly a third of a mile) up the road.'});
+S('linkstore',{pos:'Not far from his house (q80), across the highway.'});
+S('cottonfield',{pos:'From the book (ch. 19): Tom works for Link Deas and passes the Ewell place going to and from the field, so the field lies past the Ewells’ on the way toward town, by Link’s house.'});
+S('route_helenlong',{pos:'Avoiding the public road past the Ewells’ means going round by the Quarters road and the highway, nearly a mile out of her way (q78).'});
+S('mobilehwy',{pos:'The quotes put the dump road off "the highway" (q70, q76) without naming it; only Barker’s Eddy is off the Meridian highway (q75). This road runs from the square past Link Deas’s and the dump road and joins the road south toward Mobile, where Harry Johnson, the Mobile bus driver, lives on the southern edge of town (q42).'});
+
 window.MAYCOMB_EL = EL;
 
 // ---------- the 92 quotes ----------
